@@ -125,6 +125,11 @@ Measured on 2026-11-11, with the four tests of
 tests in 15 files, `bun run test:browser` on chromium is 524 passed and 1 skipped in 19 files — 666
 passed and 1 skipped (667) in 34 files in total, the skip unchanged.
 
+Measured on 2026-12-25, with the four tests of the amendment of that date to
+[ADR-0036](docs/adr/0036-pointer-follows-the-mouse-not-the-layout.md): `bun run test:unit` is 142
+tests in 15 files, `bun run test:browser` on chromium is 528 passed and 1 skipped in 19 files — 670
+passed and 1 skipped (671) in 34 files in total, the skip unchanged.
+
 ## Conventional commits
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
