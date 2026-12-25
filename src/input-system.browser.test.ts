@@ -355,6 +355,21 @@ function iframeDocument(): Document {
 }
 
 describe("createInputSystem — the gaps", () => {
+  it("reads an injected intent as the device its source names", () => {
+    const input = system();
+    expect(input.modality).toBe("pointer");
+
+    input.emit({ intent: "moveDown", source: "gamepad" });
+    expect(input.modality).toBe("gamepad");
+
+    input.emit({ intent: "moveDown", source: "remote" });
+    expect(input.modality).toBe("keyboard");
+
+    input.pause();
+    input.emit({ intent: "moveDown", source: "gamepad" });
+    expect(input.modality).toBe("keyboard");
+  });
+
   it("tells a listener when the modality changes, and stops on teardown", () => {
     const input = system();
     const seen: string[] = [];

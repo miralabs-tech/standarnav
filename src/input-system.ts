@@ -58,7 +58,7 @@ export interface InputSystemOptions {
 export interface InputSystem {
   readonly modality: InputModality;
   pushScope(handler: IntentHandler, options?: IntentScopeOptions | undefined): VoidFunction;
-  /** Injects an intent as if a source had produced it — how the plugins publish. */
+  /** Injects an intent as if its `source` had produced it, modality included. */
   emit(init: IntentInit): IntentDispatch;
   onIntent(listener: (event: IntentEvent) => void): VoidFunction;
   onModalityChange(listener: (modality: InputModality) => void): VoidFunction;
@@ -136,9 +136,9 @@ export function createInputSystem(options: InputSystemOptions = {}): InputSystem
     if (paused || destroyed) {
       return { consumed: false, defaultPrevented: false, event: createIntentEvent(init) };
     }
+    setInputModality(doc, init.source === "gamepad" ? "gamepad" : "keyboard");
     const result = bus.dispatch(init);
-    // Observers get the very event the scopes saw. A `preventDefault` after the walk
-    // has finished does nothing, which is exactly what a DOM event does too.
+    // The very event the scopes saw: a `preventDefault` after the walk does nothing, as in the DOM.
     for (const listener of [...intentListeners]) listener(result.event);
     activateFocused(init, result);
     return result;
