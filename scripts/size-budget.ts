@@ -95,7 +95,7 @@ const LINES: readonly Line[] = [
     name: "spatial engine",
     entries: ["spatial/spatial.js"],
     cap: 4 * KB,
-    external: ["../dom/event.js", "../dom/query.js", "../tabbable.js"],
+    external: ["../dom/event.js", "../dom/query.js", "../modality.js", "../tabbable.js"],
     note: "opt-in subpath next to the core; dom/raf.js and dom/platform.js are charged here, no root export reaching them",
   },
   {

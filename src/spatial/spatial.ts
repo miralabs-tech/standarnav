@@ -16,6 +16,7 @@ import { prefersReducedMotion, rectOf } from "../dom/platform";
 import { isHTMLElement } from "../dom/query";
 import { raf } from "../dom/raf";
 import type { InputPlugin, InputPluginContext } from "../input-system";
+import { isFocusVisible } from "../modality";
 import { focusElement, getFocusables, imageOf, isFocusable } from "../tabbable";
 import type { IntentEvent, NavigationIntent, Rect } from "../types";
 import {
@@ -40,9 +41,8 @@ import {
   type ScoreOptions,
 } from "./geometry";
 
-// `move()`, `WillMoveEvent.direction` and `SpatialPluginOptions.score` all name
-// these, and `./geometry` is not a published subpath — without the re-export a
-// consumer can call the API but cannot write its types down.
+// `move()`, `WillMoveEvent.direction` and `SpatialPluginOptions.score` all name these, and
+// `./geometry` is no published subpath: without this a consumer cannot write the types down.
 export type { MoveDirection, ScoreOptions };
 
 const MOVE_DIRECTIONS: Readonly<Record<string, MoveDirection>> = {
@@ -79,8 +79,8 @@ export interface SpatialPluginOptions {
   readonly mode?: SpatialMode | undefined;
   readonly root?: HTMLElement | null | undefined;
   readonly score?: ScoreOptions | undefined;
-  /** Hovering focuses, so a mouse and a pad do not fight over two cursors. Defaults
-   * to on in `app` mode and off in `composite`. */
+  /** Hovering focuses while the mouse is the last device used, so a mouse and a pad do not
+   * fight over two cursors. Defaults to on in `app` mode and off in `composite`. */
   readonly pointerFollowsFocus?: boolean | undefined;
   /** Right-stick scrolling of the focused element's scroll container. On by default. */
   readonly analogueScroll?: boolean | undefined;
@@ -615,10 +615,10 @@ export function spatialPlugin(options: SpatialPluginOptions = {}): SpatialPlugin
             pluginContext.doc,
             "pointerover",
             (event: PointerEvent) => {
-              // Engines send pointerover to a node mounted or scrolled under a resting
-              // mouse, at the coordinates it already had; following it would let the
-              // layout steal the focus from a pad (ADR-0036).
+              // Neither a layout change under a resting mouse (ADR-0036) nor a mouse knocked
+              // while a pad or a keyboard drives (ADR-0037) may steal the focus.
               if (!moved(event)) return;
+              if (event.pointerType !== "touch" && isFocusVisible(pluginContext.doc)) return;
               const target = event.target;
               if (!isHTMLElement(target) || !isFocusable(target)) return;
               const root = rootOf();
