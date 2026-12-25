@@ -43,7 +43,9 @@ before the plugin started, and a node mounted under a mouse parked after it. A r
 
 **3. Nothing else changes.** The hover still bypasses `onWillMove`. It still writes the
 marker and the container memory only when the focus landed ([ADR-0005](0005-real-dom-focus.md)).
-`pointerFollowsFocus: false` still turns the whole listener off.
+`pointerFollowsFocus: false` still turns the whole listener off. (Since 2026-12-25 a hover is also
+ignored while a pad or a keyboard is the last device used,
+[ADR-0037](0037-hover-follows-the-last-device-used.md).)
 
 ## Consequences
 

@@ -47,7 +47,7 @@ const input = createInputSystem({
 
 `createInputSystem` options: `doc`, `plugins`, `keymap` (`{ keys: { [event.key]: intent | null }, keyCodes: { [event.keyCode]: intent | null } }`; `null` disables a default row and lets the browser's native behaviour survive), `allowVerticalInText` (off by default).
 
-The system: `pushScope(handler, { trapped?, base?, within? })` returns a dispose; `emit(init)`; `onIntent(listener)`; `onModalityChange(listener)`; `pause()`; `resume()`; `destroy()`; `modality`.
+The system: `pushScope(handler, { trapped?, base?, within? })` returns a dispose; `emit({ intent, source })`, injects an intent as if its `source` (`keyboard`, `gamepad` or `remote`) had produced it, modality included, which is how a program or an agent drives the application; `onIntent(listener)`; `onModalityChange(listener)`; `pause()`; `resume()`; `destroy()`; `modality`.
 
 ## Markup contract (read by the engine)
 
@@ -113,7 +113,7 @@ Constraints to know before writing one:
 - **Hidden lists and CSS specificity.** A recipe that hides its list with the `hidden` attribute loses to any bare `display` rule on the same element, because `[hidden] { display: none }` has class specificity. Write the rule as `.list:not([hidden]) { display: grid }`.
 - **No `navigator.getGamepads`, no pad.** The gamepad plugin registers nothing when the API is absent (Playwright's WebKit, some television runtimes) rather than throwing inside `createInputSystem`.
 - **`composite` on a laptop looks like nothing happening.** Arrow keys are handed to the page; only Tab and a pad move. Use `mode: "app"` when the whole page is the composite.
-- **`pointerFollowsFocus`** is on in `app` and off in `composite`: under `app` a hover focuses what it crosses, so a mouse and a pad do not fight over two cursors, and marks it only if the focus landed.
+- **`pointerFollowsFocus`** is on in `app` and off in `composite`: under `app` a hover focuses what it crosses, so a mouse and a pad do not fight over two cursors, and marks it only if the focus landed. Only while the mouse is the last device used: after a pad, a key or an intent injected with `emit`, a hover is ignored until a click or 300 ms of continuous movement (ADR-0037).
 - **In `app` mode a native radio group or range loses its arrows** to the spatial engine: ArrowDown moves the focus to the next radio without checking it, ArrowRight moves the focus off the range without stepping it. Push a scope with `within` on the control that answers `"native"` while the focus is inside it, for `event.source === "keyboard"` and along the control's own axis only: up and down for a vertical radio group, left and right for a range. A television remote's arrows arrive as keyboard arrows and a native radio group wraps on Chromium and Firefox, so the other axis must stay the engine's or a remote user cannot leave. A pad has no native default for a direction: never answer `"native"` for one.
 
 ## Focus ring and on-screen keyboard
