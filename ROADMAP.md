@@ -190,6 +190,12 @@ request that carried it (second amendment of that date).
       baseline allows it
 - [ ] Revisit `MAX_CONTAINER_DEPTH`, 16 today (`src/spatial/spatial.ts:60`), if a real layout ever
       hits it — measure first
+- Not planned: publishing to GitHub Packages, declined by the owner on 23-09-2026. Installing a public
+  npm package from it still needs an access token, and its documentation scopes a package to the name
+  of the account, so `@standarx/nav` would need a second name. Neither page says anything about
+  provenance (`https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry`
+  and `https://docs.github.com/en/packages/learn-github-packages/about-permissions-for-github-packages`,
+  fetched 25-12-2026). Reopen only if GitHub allows anonymous npm installs or a custom scope
 
 ## Owner actions outside the repository
 

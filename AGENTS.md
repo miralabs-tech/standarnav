@@ -99,6 +99,11 @@ will not fit, write the amendment commit before the code commit.
 - Conventional Commits, scoped by area (`spatial`, `gamepad`, `keyboard`, `react`,
   `playground`, `docs`, ...). No AI trailer. A change confined to `.md` files is typed `docs`,
   never `fix(docs)`: `fix` bumps a patch and publishes a release, `docs` bumps nothing.
+- To rebuild a branch with no interactive editor: `git commit --fixup=<sha>` for each correction, then
+  `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash main`. Reword a commit only after that:
+  `git switch --detach <sha>`, `git commit --amend -F <file>`, `git rebase --onto <new> <sha> <branch>`.
+  A fixup finds its target by the subject line, so in the other order it stays behind as a commit of
+  its own (replayed 25-12-2026 with git 2.46).
 - No comments by default. No `passWithNoTests`. No runtime dependency, ever.
 
 ## A green suite is not a working page
