@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.2](https://github.com/miralabs-tech/standarnav/compare/v0.4.1...v0.4.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **input-system:** an injected intent sets the modality of its source ([e2b1ffa](https://github.com/miralabs-tech/standarnav/commit/e2b1ffa711f4bc66da02005e1925468d641d5a67))
+* **spatial:** a brushed mouse no longer takes the focus from a pad or a keyboard ([06ebe67](https://github.com/miralabs-tech/standarnav/commit/06ebe6756554785a34a3b4e9ac1cf4d4759335b3))
+* **spatial:** two pointers at rest no longer steal the focus ([89e2f42](https://github.com/miralabs-tech/standarnav/commit/89e2f4281e835aa2374e9dff98464629605da43b))
+
 ## [0.4.1](https://github.com/StandarX-miralabs-tech/standarnav/compare/v0.4.0...v0.4.1) (2026-11-11)
 
 
