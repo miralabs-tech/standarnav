@@ -499,7 +499,9 @@ this working tree, run 2026-09-20.
   ([ADR-0005](adr/0005-real-dom-focus.md), amendment of that date). Since 2026-11-11 a
   `pointerover` at the coordinates of the last pointer event the plugin saw, or before it has seen
   any, is not followed: it comes from a layout change under a resting mouse, not from the mouse
-  ([ADR-0036](adr/0036-pointer-follows-the-mouse-not-the-layout.md)).
+  ([ADR-0036](adr/0036-pointer-follows-the-mouse-not-the-layout.md)). Since 2026-12-25 that position
+  is kept per mouse, so two pointers at rest are not read as one that moves; fingers and pens share
+  one (same record, amendment of that date).
 - **R31.** Visible limits, documented because a user meets them: container nesting is bounded at
   `MAX_CONTAINER_DEPTH = 16` (`src/spatial/spatial.ts:60`), and the zero-size filter is
   `width === 0 || height === 0` (`spatial.ts`) — **either** dimension, so a 0×40 element

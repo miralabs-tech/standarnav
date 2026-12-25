@@ -103,3 +103,68 @@ describe("spatialPlugin — pointerFollowsFocus follows the mouse, not the layou
     expect(view.active()).toBe("a");
   });
 });
+
+describe("spatialPlugin — each resting pointer keeps its own position (ADR-0036)", () => {
+  function point(
+    type: "pointerover" | "pointermove",
+    target: HTMLElement,
+    pointer: { readonly id: number; readonly type: string },
+    x: number,
+    y: number,
+  ): void {
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        composed: true,
+        pointerId: pointer.id,
+        pointerType: pointer.type,
+        clientX: x,
+        clientY: y,
+      }),
+    );
+  }
+
+  const first = { id: 1, type: "mouse" };
+  const second = { id: 0, type: "mouse" };
+  const pen = { id: 7, type: "pen" };
+
+  for (const [name, other] of [
+    ["two mice", second],
+    ["a mouse and a pen", pen],
+  ] as const) {
+    it(`keeps the focus when the page changes under ${name} at rest`, () => {
+      const view = scene(button("a", 0) + button("b", 50) + button("c", 100));
+      view.focus("#a");
+
+      for (let change = 0; change < 3; change++) {
+        point("pointerover", view.at("b"), first, 100, 60);
+        point("pointerover", view.at("c"), other, 100, 110);
+      }
+
+      expect(view.active()).toBe("a");
+    });
+  }
+
+  it("follows the mouse that moves while another one rests", () => {
+    const view = scene(button("a", 0) + button("b", 50) + button("c", 100));
+    view.focus("#a");
+    point("pointerover", view.at("c"), second, 100, 110);
+    point("pointermove", view.at("a"), first, 100, 10);
+
+    point("pointerover", view.at("b"), first, 100, 60);
+    expect(view.active()).toBe("b");
+
+    point("pointerover", view.at("c"), second, 100, 110);
+    expect(view.active()).toBe("b");
+  });
+
+  it("follows a finger, which comes back under a new id at each contact", () => {
+    const view = scene(button("a", 0) + button("b", 50) + button("c", 100));
+    view.focus("#a");
+
+    point("pointerover", view.at("b"), { id: 20, type: "touch" }, 100, 60);
+    point("pointerover", view.at("c"), { id: 21, type: "touch" }, 100, 110);
+
+    expect(view.active()).toBe("c");
+  });
+});

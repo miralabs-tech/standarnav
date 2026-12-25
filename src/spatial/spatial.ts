@@ -600,14 +600,14 @@ export function spatialPlugin(options: SpatialPluginOptions = {}): SpatialPlugin
       const teardowns = [pluginContext.bus.pushScope(handleIntent, { base: true })];
 
       if (followPointer) {
-        let lastX: number | undefined;
-        let lastY = 0;
+        // One slot per mouse; a finger or a pen may get a new id at each contact, so they share one.
+        const spots = new Map<number, string>();
         const moved = (event: PointerEvent): boolean => {
-          const changed =
-            lastX !== undefined && (event.clientX !== lastX || event.clientY !== lastY);
-          lastX = event.clientX;
-          lastY = event.clientY;
-          return changed;
+          const slot = event.pointerType === "mouse" ? event.pointerId : -1;
+          const spot = `${event.clientX},${event.clientY}`;
+          const last = spots.get(slot);
+          spots.set(slot, spot);
+          return last !== undefined && last !== spot;
         };
         teardowns.push(
           addDomEvent(pluginContext.doc, "pointermove", moved, { capture: true, passive: true }),
