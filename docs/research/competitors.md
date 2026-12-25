@@ -1,6 +1,6 @@
 # Competitor comparison
 
-standarnav `0.4.1` is on npm since 2026-11-11, first published 2026-09-22. This document compares the <!-- x-release-please-version-date -->
+standarnav `0.4.2` is on npm since 2026-12-25, first published 2026-09-22. This document compares the <!-- x-release-please-version-date -->
 verified state of 18 other spatial-navigation, focus-management, and D-pad
 libraries and specifications, as of 2026-09-18. It carries facts only — no
 adjectives about competitors that are not themselves a quoted fact.

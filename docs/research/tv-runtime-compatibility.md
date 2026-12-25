@@ -5,7 +5,7 @@ browser version that supports each one, and the TV runtime versions that ship
 those browsers. Every table below is dated **fetched 2026-09-18**, and every
 version number carries the URL it was read from.
 
-standarnav `0.4.1` is on npm since 2026-11-11, first published 2026-09-22. Nothing in this document <!-- x-release-please-version-date -->
+standarnav `0.4.2` is on npm since 2026-12-25, first published 2026-09-22. Nothing in this document <!-- x-release-please-version-date -->
 implies the package has been tested on a physical TV or device; see
 `../adr/0013-browser-baseline-and-fallbacks.md` for the baseline decision and
 its status.
