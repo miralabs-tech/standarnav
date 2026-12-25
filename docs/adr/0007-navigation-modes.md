@@ -141,6 +141,13 @@ The mode table is unchanged. `app` gives the arrow keys the run of the page wher
 above the engine answers first, which was already true of a scope answering `true`. Tests:
 `src/native-answer.browser.test.ts`, with the engine still moving where no scope answers.
 
+## Amendment, 2026-12-25: `pointerFollowsFocus` follows the last device used
+
+The default is unchanged, on in `app` and off in `composite`. Under it, a hover now moves the focus
+only while the mouse is the last device used: after a pad or a key, a brushed tile leaves the focus
+where it is ([ADR-0037](0037-hover-follows-the-last-device-used.md)). It serves the same reasoning, one
+cursor and not two, from the other side: the mouse no longer fights a pad it is not replacing.
+
 ## Alternatives considered
 
 | Option | Why not |

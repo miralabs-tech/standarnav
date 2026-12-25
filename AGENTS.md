@@ -53,8 +53,9 @@ Measured 2026-11-09 the same way, with the four tab-order exports of ADR-0035: t
 3 570 B of a 3 584 B cap (3.50 kB), 14 bytes left. A change to `src/tabbable.ts`, `src/index.ts` or
 anything the root entry pulls in can go red the same way.
 
-Measured 2026-12-25 the same way, with the position per mouse of ADR-0036: the spatial line is
-3 814 B of a 3 840 B cap (3.75 kB), 26 bytes left.
+Measured 2026-12-25 the same way, with ADR-0037: the core line is 3 584 B of its 3 584 B cap, no
+byte left, so any change to the core needs the amendment first. The spatial line is 3 852 B of a
+4 096 B cap (4.00 kB), 244 bytes left.
 
 A one-line change to `src/debug.ts`, `src/gamepad/`, `src/keyboard/layouts/azerty.ts`,
 `src/keyboard/layouts/qwerty.ts` or `src/svelte/` can go red, and so can one to `src/internal/`,
@@ -73,12 +74,12 @@ will not fit, write the amendment commit before the code commit.
   the next one below it. The pull request body follows the same rule: sections are dated
   and appended.
 - Test counts are written in prose in several documents. After adding or removing a test,
-  grep the tree for the old totals (`670 passed`, `671`, `34 files`, and the per-project
+  grep the tree for the old totals (`678 passed`, `679`, `34 files`, and the per-project
   figures) and fix every one in the same commit. A count that carries its own date —
   "on 2026-09-21", or a dated amendment — is a measurement, not a stale claim: leave it.
 - Numbers, `sed` and scripted replacements corrupt Markdown and TypeScript in ways a diff
   hides. Reread the whole diff before committing.
-- ADRs: one per pull request, next free number is ADR-0037, the skeleton and the index are
+- ADRs: one per pull request, next free number is ADR-0038, the skeleton and the index are
   in `docs/adr/README.md`. ADR-0004 was withdrawn on 2026-09-20 and its number is not reused.
 
 ## What never reaches a committed file

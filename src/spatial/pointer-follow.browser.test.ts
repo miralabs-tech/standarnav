@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { createInputSystem } from "../input-system";
 import { spatialPlugin } from "./spatial";
@@ -166,5 +166,99 @@ describe("spatialPlugin — each resting pointer keeps its own position (ADR-003
     point("pointerover", view.at("c"), { id: 21, type: "touch" }, 100, 110);
 
     expect(view.active()).toBe("c");
+  });
+});
+
+describe("spatialPlugin — a hover follows only while the mouse is the last device used (ADR-0037)", () => {
+  function tiles() {
+    const host = document.createElement("div");
+    host.innerHTML = [0, 1, 2, 3].map((index) => button(`t${index}`, index * 50)).join("");
+    document.body.append(host);
+    const plugin = spatialPlugin({ root: host, mode: "app" });
+    const input = createInputSystem({ plugins: [plugin] });
+    cleanups.push(() => {
+      input.destroy();
+      host.remove();
+    });
+    let spot = 0;
+    const cross = (id: string, pointerType: string): void => {
+      const target = host.querySelector(`#${id}`) as HTMLElement;
+      spot++;
+      for (const type of ["pointerover", "pointermove"]) {
+        const init = { bubbles: true, composed: true, pointerId: 1, pointerType };
+        target.dispatchEvent(new PointerEvent(type, { ...init, clientX: spot, clientY: spot }));
+      }
+    };
+    return { host, plugin, input, cross, active: () => document.activeElement?.id ?? "" };
+  }
+
+  for (const source of ["gamepad", "keyboard", "remote"] as const) {
+    it(`ignores a mouse that brushes a tile after an injected ${source} intent`, () => {
+      const view = tiles();
+      view.cross("t3", "mouse");
+      view.cross("t2", "mouse");
+      expect(view.active()).toBe("t2");
+      view.plugin.focus("#t0");
+      view.input.emit({ intent: "moveDown", source });
+      expect(view.active()).toBe("t1");
+
+      view.cross("t3", "mouse");
+
+      expect(view.active()).toBe("t1");
+    });
+  }
+
+  it("ignores a mouse that brushes a tile after a key a script dispatched", () => {
+    const view = tiles();
+    view.cross("t3", "mouse");
+    view.plugin.focus("#t0");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(view.active()).toBe("t1");
+
+    view.cross("t2", "mouse");
+
+    expect(view.active()).toBe("t1");
+  });
+
+  it("follows the mouse again once it moves for long enough", async () => {
+    const view = tiles();
+    view.cross("t3", "mouse");
+    view.plugin.focus("#t0");
+    view.input.emit({ intent: "moveDown", source: "gamepad" });
+
+    await vi.waitFor(
+      () => {
+        view.cross("t2", "mouse");
+        view.cross("t3", "mouse");
+        expect(view.active()).toBe("t3");
+      },
+      { timeout: 2000, interval: 40 },
+    );
+    expect(view.input.modality).toBe("pointer");
+  });
+
+  it("follows the crossing after a click", () => {
+    const view = tiles();
+    view.cross("t3", "mouse");
+    view.plugin.focus("#t0");
+    view.input.emit({ intent: "moveDown", source: "gamepad" });
+    view.host.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "mouse" }),
+    );
+
+    view.cross("t2", "mouse");
+
+    expect(view.active()).toBe("t2");
+  });
+
+  it("still follows a finger, whose contact is an intent of its own", () => {
+    const view = tiles();
+    view.cross("t3", "touch");
+    view.plugin.focus("#t0");
+    view.input.emit({ intent: "moveDown", source: "gamepad" });
+
+    view.cross("t2", "touch");
+
+    expect(view.active()).toBe("t2");
   });
 });

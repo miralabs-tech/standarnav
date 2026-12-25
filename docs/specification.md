@@ -324,7 +324,9 @@ this working tree, run 2026-09-20.
   pointer only takes over on `pointerdown` or after 300 ms of continuous movement
   (`POINTER_INTENT_MS`, `src/modality.ts:26`, applied at `:53`), so brushing a
   mouse mid-session does not kill the ring. `:focus-visible` is a complement, never the source of
-  truth.
+  truth. Since 2026-12-25 an intent injected through `emit` sets the modality of its `source`:
+  `gamepad` for a pad, `keyboard` for a keyboard or a remote
+  ([ADR-0037](adr/0037-hover-follows-the-last-device-used.md)).
 
 ### 5.3 Gamepad engine
 
@@ -501,7 +503,10 @@ this working tree, run 2026-09-20.
   any, is not followed: it comes from a layout change under a resting mouse, not from the mouse
   ([ADR-0036](adr/0036-pointer-follows-the-mouse-not-the-layout.md)). Since 2026-12-25 that position
   is kept per mouse, so two pointers at rest are not read as one that moves; fingers and pens share
-  one (same record, amendment of that date).
+  one (same record, amendment of that date). Since the same date a hover is followed only while the
+  mouse is the last device used: after a pad or a keyboard, a click or 300 ms of continuous movement
+  comes first, and a finger is never held back
+  ([ADR-0037](adr/0037-hover-follows-the-last-device-used.md)).
 - **R31.** Visible limits, documented because a user meets them: container nesting is bounded at
   `MAX_CONTAINER_DEPTH = 16` (`src/spatial/spatial.ts:60`), and the zero-size filter is
   `width === 0 || height === 0` (`spatial.ts`) — **either** dimension, so a 0×40 element
