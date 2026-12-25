@@ -685,6 +685,29 @@ pays for, or it is re-exported by the root, where the core line pays for it.
 1.82 it is 2.00, 185 bytes of room. The other ten lines read as they did in the amendment above,
 and `size budgets passed for 14 lines, and all 32 built modules are charged to one`, 2026-09-26.
 
+## Amendment, 2026-12-25: the spatial cap goes to 4.00 kB, for a hover that follows the last device used
+
+`bun run build && bun run check:size`, run 2026-12-25 on the finished code of
+[ADR-0037](0037-hover-follows-the-last-device-used.md), before any of it was committed. The exact bytes
+come from the same bundling with a byte column added.
+
+| Line | min | min+gzip | old cap | new cap |
+|---|---|---|---|---|
+| spatial engine | 8.97 kB | **3.76 kB** (3 852 B, was 3 814 B) | 3.75 kB (3 840 B) | **4.00 kB** (4 096 B), 94 % used |
+
+**Rule 4, in its own commit.** The change goes 12 bytes over. This commit raises the cap and changes no
+code (`scripts/size-budget.ts:97`); the code lands in the commits after it.
+
+**What the bytes buy.** The `pointerover` listener asks `isFocusVisible` which device drives the page
+before it follows the mouse. The line marks `modality.js` external, as the focus ring's does: the root
+entry exports `isFocusVisible`, so the core line pays for it.
+
+**The core line does not move its cap, and has no room left.** `emit` publishes the modality of the
+intent's source: 3 584 B (was 3 570 B) of 3 584 B. The next byte in the core needs an amendment first.
+
+**Rule 3 gives 4.00.** The next quarter kB above 3.76 is 4.00, 244 bytes of room. `size budgets passed
+for 14 lines, and all 32 built modules are charged to one`, 2026-12-25.
+
 ## Alternatives considered
 
 **A bundlephobia badge in the README.** Rejected: it is not blocking, it lags
