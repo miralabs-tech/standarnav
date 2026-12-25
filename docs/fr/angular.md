@@ -90,7 +90,7 @@ parent d'abord, donc l'adaptateur ouvre les portées d'un rendu dans l'ordre du 
 et se retrouve *sous* le piège du dialogue, comme elle le serait avec React ou Vue, que `Level` soit
 dans le template de `Dialog`, comme ici, ou projeté dedans. Un piège fait taire ce qui est sous lui,
 et sans `within` le dialogue ferait taire son propre groupe radio
-([issue #14](https://github.com/StandarX-miralabs-tech/standarnav/issues/14)). Avec `within` des
+([issue #14](https://github.com/miralabs-tech/standarnav/issues/14)). Avec `within` des
 deux côtés, une portée sous le piège dont l'élément se trouve dans la surface du piège est quand
 même interrogée — après le piège, parce que l'inclusion ne réordonne pas la pile ; le dialogue ne
 revendique donc que ce qui lui appartient (`back` ici) et laisse passer les flèches. Un piège ou

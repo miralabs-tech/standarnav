@@ -15,7 +15,8 @@ verbose log showing the token exchange; its changelog showed a merge commit read
 then a pull request is merged with a merge commit whose body is empty (eighth amendment). `0.3.1`
 followed on 2026-10-10, again on the first attempt, with a changelog that lists each fix once; from
 that release the release pull request also writes the status lines of the documents (tenth
-amendment).
+amendment). On 2026-12-25 the repository had moved to `miralabs-tech`, `0.4.2` went out from there,
+and merging the release pull request became the agent's (eleventh amendment).
 
 ## Context
 
@@ -127,7 +128,8 @@ device test exists.
   so the changelog entry must name the affected subpath — "fix(spatial)", not "fix".
 - Nothing about the infrastructure blocks a release: Actions runs, the CI workflow is green, and
   the release workflow has run end to end four times — on 2026-09-22 for `0.1.0`, on 2026-09-23
-  for `0.2.0`, on 2026-09-26 for `0.3.0` and on 2026-10-10 for `0.3.1`.
+  for `0.2.0`, on 2026-09-26 for `0.3.0` and on 2026-10-10 for `0.3.1`. Five more versions went out
+  the same way since, up to `0.4.2` on 2026-12-25 (eleventh amendment).
 - A commit whose type release-please hides — `docs`, `refactor`, `test`, `chore`, `ci` — bumps
   nothing and publishes nothing, so the README a consumer reads on the package page is the one in
   the last published tarball until the next `feat`, `fix` or `perf` lands. A change confined to
@@ -577,6 +579,54 @@ other undated sentences that named the current version were rewritten in this pu
 they no longer carry it: the release section of [ROADMAP.md](../../ROADMAP.md) and the release
 notes of [CONTRIBUTING.md](../../CONTRIBUTING.md), which now describes this mechanism.
 
+## Amendment, 2026-12-25: the repository moved to `miralabs-tech`, `0.4.2` is out from there, and the agent merges the release pull request
+
+**The repository moved.** On 2026-12-25 `gh api repos/StandarX-miralabs-tech/standarnav` answers
+`full_name` `miralabs-tech/standarnav`, and `gh api orgs/StandarX-miralabs-tech` answers 404. The day
+of the move is not recorded here; the merge commit of pull request #52, on 2026-11-11, still names the
+former organisation. Four things did not follow:
+
+- **The setting that lets GitHub Actions open a pull request.** It was off in the new organisation. Runs
+  `51762274780` and `51762418252` failed on "GitHub Actions is not permitted to create or approve pull
+  requests", the failure of the fifth amendment. The owner switched it on the same day, and the re-run
+  of the second opened the release pull request #55.
+- **The address in `package.json`.** npm asks that `repository.url` "must exactly match your GitHub
+  repository" (`https://docs.npmjs.com/trusted-publishers`, fetched 2026-12-25). Pull request #54
+  corrected `repository`, `homepage` and `bugs` before the release.
+- **The trusted publisher**, registered for the former organisation (sixth amendment). The same page says
+  that its fields are case-sensitive, that a publisher cannot be edited, only deleted and created
+  again, and that a new one expires unless a publish succeeds within 2 days. The owner updated it on
+  npmjs.com on 2026-12-25, by the owner's statement. What npm would have answered to the former
+  registration was not measured.
+- **The demo.** GitHub Pages does not redirect: the link of the README answered 404, and
+  `https://miralabs-tech.github.io/standarnav/` answers 200. The links are corrected in the pull request
+  that carries this amendment. The CHANGELOG, the dated amendments and the commands quoted as evidence
+  keep the former name; their links work through GitHub's redirect for as long as nobody takes it.
+
+**`0.4.2`, green on its first attempt.** Pull request #55 was merged on 2026-12-25 at 09:46:35 UTC as
+`b91ebbe`, which carries the tag `v0.4.2`. Run `51765350244` ran its three jobs: `release-please` from
+09:46:39 to 09:46:49, `verify` from 09:46:51 to 09:48:27, `publish` from 09:48:29 to 09:48:44. The log:
+package size 142.3 kB, unpacked size 476.1 kB, 115 files, `POST 201` on the token exchange, `npm verbose
+oidc Successfully retrieved and set token`, "Signed provenance statement with source and build
+information from GitHub Actions", and `+ @standarx/nav@0.4.2`. Four releases went out between the tenth
+amendment and this one, all with an attestation on the registry: `0.3.2` on 2026-10-13, `0.3.3` and
+`0.4.0` on 2026-11-09, `0.4.1` on 2026-11-11.
+
+**A green publish is not yet an installable version.** The registry answered the `PUT` with a 202 and
+"Your package is being processed and may take a few minutes to become available". Its document dates
+`0.4.2` at 09:49:57 UTC, but the tarball still answered 404 after that, and `bun add` failed on it. At
+09:54:08 UTC the tarball answered 200, and an install in an empty directory gave the bytes of the publish
+log (SHA-1 `4ba7f0c5a787c40e59cedf44bcc28cc7bc4503e7`). A consumer is told of a release only once that
+install works.
+
+**Decided: the agent merges the release pull request.** The owner's decision of 2026-12-25. Until then
+that merge was the owner's, because it is the publication. What stands between it and npm does not
+change: `verify` replays the gates on the tag before `publish` runs. [AGENTS.md](../../AGENTS.md)
+carries what the agent checks before and after. The organisation's settings and npmjs.com stay the
+owner's. The sixth amendment refused staged publishing because the owner's merge was already a human
+act; that act is gone by the owner's choice, and the `npm` environment can still carry a required
+reviewer if one is wanted again.
+
 ## Alternatives considered
 
 **Manual publish from the maintainer's laptop**, after a local build. Rejected: no
@@ -610,7 +660,8 @@ first outside pull request arrives.
 
 ## Evidence
 
-- `package.json` in this repository: `"version": "0.3.1"`, written by release-please in the release
+- `package.json` in this repository: `"version": "0.3.1"` (`"0.4.2"` since 2026-12-25, eleventh
+  amendment), written by release-please in the release
   commit `f8fec37` (`0.3.0` in `caa7ff5`, `0.2.0` in `7d8dab5` and `0.1.0` in `da0b65a` before it),
   and a `publishConfig` block with
   `"access": "public"` and `"provenance": true`.
@@ -636,7 +687,8 @@ first outside pull request arrives.
   the `oidc` line (tenth amendment).
 - No TV device test has ever been run, for want of the hardware and of an emulator.
 - Release tooling: `.github/workflows/` holds `ci.yml`, `release.yml` and `pages.yml`;
-  `release-please-config.json` and `.release-please-manifest.json` exist, the manifest at `0.3.1`.
+  `release-please-config.json` and `.release-please-manifest.json` exist, the manifest at `0.3.1`
+  (`0.4.2` since 2026-12-25).
   There is no `.changeset/` directory, and `package.json` declares neither release-please nor
   changesets among its `devDependencies` — release-please is a GitHub Action, not a dependency.
   The workflow has run end to end four times: run `35774862381` on `68bb0c3` for `0.1.0`, three

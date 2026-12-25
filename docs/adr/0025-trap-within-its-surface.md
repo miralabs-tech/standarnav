@@ -17,7 +17,7 @@ Angular do the same is not measured yet here; the first parity case of decision 
 their adapters will measure it (**no longer** since 2026-09-24: each did, see the amendment of
 2026-09-26). So a radio group mounted in the same commit as the dialog around
 it is pushed first, lands under the dialog's trap, and the dialog silences its own content.
-[Issue #14](https://github.com/StandarX-miralabs-tech/standarnav/issues/14) reported it on 0.1.0.
+[Issue #14](https://github.com/miralabs-tech/standarnav/issues/14) reported it on 0.1.0.
 
 It was re-measured on 2026-09-23 against main at 2534f0a, on the real playground in chromium,
 firefox and webkit: a dialog and a radio group pushed in that commit order, a real ArrowDown, and

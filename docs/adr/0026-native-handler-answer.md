@@ -9,7 +9,7 @@ Deciders: Wesley Cormier
 A handler had two answers. `true` claims the intent: the walk stops and the input system cancels
 the key. `false`, or nothing, passes it on to the next scope down. Neither lets a scope say "the
 platform serves this key, leave it alone", and in `app` mode that is the answer a native control
-needs. [Issue #15](https://github.com/StandarX-miralabs-tech/standarnav/issues/15) reported it.
+needs. [Issue #15](https://github.com/miralabs-tech/standarnav/issues/15) reported it.
 
 In `app` mode the spatial engine takes every direction: the only keyboard direction it declines
 is one in `composite` mode (`src/spatial/spatial.ts:583`). The engine is a `base` scope at the

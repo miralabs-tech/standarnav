@@ -121,12 +121,23 @@ from a widget's name is not its data. Read the widget before asserting anything 
 
 ## What is the owner's, not the agent's
 
-Merging the release pull request — that merge is the publication — tagging, publishing to
-npm, enabling anything on the GitHub organisation, and the decision recorded in ADR-0012
-about the first version number. An ordinary pull request is the agent's to merge, the
-owner's standing instruction since 2026-09-23, once its eleven checks are green, with
+Enabling anything on the GitHub organisation, the trusted publisher on npmjs.com, tagging or publishing
+to npm by hand, and the decision recorded in ADR-0012 about the first version number.
+
+A pull request is the agent's to merge, once its eleven checks are green: the owner's standing
+instruction since 2026-09-23, extended to the release pull request on 2026-12-25. Always with
 `gh pr merge N --merge --body ""` and nothing else: a merge commit, never a squash, and an
 empty body, so that release-please reads only the branch's commits, proven on the merge commit
 `fa46f7d` of pull request #34 (ADR-0012, the two amendments of 2026-09-26); no
 `--delete-branch`, GitHub deletes the head branch itself and the flag closes a pull request
-stacked on it. Deliver the change, the report and the green checks; the release is handed back.
+stacked on it.
+
+Merging the release pull request is the publication, so it has its own checks (ADR-0012, eleventh
+amendment):
+
+- **Before.** Its own checks may never start, since a bot opened it: read the CI run of `main` on the
+  commit it starts from instead, which must be green. Its diff holds the version, the CHANGELOG and
+  the status lines, and nothing else.
+- **After.** The `Release` run is green **and** `bun add @standarx/nav@<version>` works in an empty
+  directory outside the tree. A green `publish` job is not enough: npm took about five minutes to serve
+  the tarball of `0.4.2`. Tell a consumer only then.

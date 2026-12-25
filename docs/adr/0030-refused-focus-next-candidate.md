@@ -9,7 +9,7 @@ Deciders: Wesley Cormier
 The engine moves the real focus ([ADR-0005](0005-real-dom-focus.md)) and, since 2026-09-23,
 checks that it landed before writing anything; after a refusal `move()` returned `false`, and
 specification R21 wrote that down as "the engine does not try the next candidate".
-[Issue #19](https://github.com/StandarX-miralabs-tech/standarnav/issues/19) named three gaps: a
+[Issue #19](https://github.com/miralabs-tech/standarnav/issues/19) named three gaps: a
 refused candidate ended the move though a next best was often right behind it; `isFocusable`
 offered candidates every engine refuses; and the `pointerover` handler of `pointerFollowsFocus`
 wrote `data-snav-focused` and the container memory without checking the landing.

@@ -82,7 +82,7 @@ system.
 with `Dialog`, and Svelte runs a child's `onMount` before its parent's, so the radio group's scope
 is opened first and sits *under* the dialog's trap. A trap silences what is beneath it, and without
 `within` the dialog would silence its own radio group
-([issue #14](https://github.com/StandarX-miralabs-tech/standarnav/issues/14)). With `within` on
+([issue #14](https://github.com/miralabs-tech/standarnav/issues/14)). With `within` on
 both, a scope beneath the trap whose element lies inside the trap's surface is still asked — after
 the trap, because containment does not reorder the stack, so the dialog claims only what it owns
 (`back` here) and lets the arrows through. A trap or a scope with no `within` behaves exactly as

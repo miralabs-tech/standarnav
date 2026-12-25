@@ -31,7 +31,7 @@ experience, risk — scored the shortlist out of 10.
 | Item | Value |
 |---|---|
 | Project name | `standarnav` |
-| GitHub repository | `StandarX-miralabs-tech/standarnav` |
+| GitHub repository | `StandarX-miralabs-tech/standarnav` (`miralabs-tech/standarnav` since the move seen on 2026-12-25, [ADR-0012](0012-versioning-and-release.md), eleventh amendment) |
 | npm package | `@standarx/nav` |
 | Attribute prefix | `data-snav-*` |
 | CSS custom properties | `--snav-focus-ring-*`, `--snav-keyboard-*` |
