@@ -14,7 +14,7 @@ unclaimed `select` from a source with no click of its own, and stands down when 
 consumed (`src/input-system.ts:119-133`); the keydown listener cancels the key when the dispatch is
 consumed or prevented (`src/input-system.ts:183`), so Enter and Space lost their native activation.
 
-[Issue #40](https://github.com/StandarX-miralabs-tech/standarnav/issues/40) reported it, measured on
+[Issue #40](https://github.com/miralabs-tech/standarnav/issues/40) reported it, measured on
 `@standarx/nav` 0.3.0 on chromium, firefox and webkit: a focused button inside a dialog scope pushed
 with `{ trapped: true, within }` received 0 clicks on pad A and 0 on a real Enter, against 1 and 1
 with the same page and no trap. A modal is where a confirm button is most likely to be activated,

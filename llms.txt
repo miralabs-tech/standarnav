@@ -123,41 +123,41 @@ Constraints to know before writing one:
 
 ## Documentation
 
-- [README](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/README.md): status, install, the minimal setup, the attribute table the engine reads, the subpaths, the frameworks line.
-- [Attributes](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/en/attributes.md): both attribute tables, read and written.
-- [Navigation](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/en/navigation.md): how a move is decided, and what makes an element navigable.
-- [React](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/en/react.md): the provider, the hooks, the `useMemo` contract, the parity suite the next adapters run.
-- [Vue](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/en/vue.md): the provider, the composables, which options take refs or getters, server rendering, the 3.3 floor.
-- [Svelte](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/en/svelte.md): `provideNav` and the functions, which options take getters, the provider wrapper for a subtree, server rendering, the 5.0 floor.
-- [Angular](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/en/angular.md): `provideNav` and the `inject*` functions, where the providers go and when they build, which options take signals or getters, server rendering, Zone.js, the 20.0 floor.
-- [Auto-mount](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/en/auto.md): what `@standarx/nav/auto` adds over `createInputSystem`, and what it deliberately does not.
-- [Focus ring](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/en/focus-ring.md): the six custom properties and the two limits of an inline paint. Every `docs/en` page has a French mirror at the same path under `docs/fr`.
-- [Specification](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/specification.md): the problem, the non-goals, the user contract and the numbered requirements.
-- [Roadmap](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/ROADMAP.md): what is still open in v0, and what v1 freezes.
-- [Decision records index](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/adr/README.md): every ADR with what it decides.
-- [ADR-0007 navigation modes](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/adr/0007-navigation-modes.md): `composite` versus `app`.
-- [ADR-0021 native select on television](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/adr/0021-native-select-on-television.md): why the popup is unreachable and what replaces it.
-- [ADR-0022 virtual keyboard](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/adr/0022-virtual-keyboard.md): layouts, insertion, what closes it.
-- [Playground](https://standarx-miralabs-tech.github.io/standarnav/): the fixture page, driven by keyboard and gamepad, with a device panel for every option.
-- [Engage and select recipes](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/playground/widgets.ts): `attachEngageable`, `attachSlider`, `attachStepper`, `attachWheelPicker`, `attachListbox`, `attachNativeSelect`, `attachSplitter`.
+- [README](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/README.md): status, install, the minimal setup, the attribute table the engine reads, the subpaths, the frameworks line.
+- [Attributes](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/en/attributes.md): both attribute tables, read and written.
+- [Navigation](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/en/navigation.md): how a move is decided, and what makes an element navigable.
+- [React](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/en/react.md): the provider, the hooks, the `useMemo` contract, the parity suite the next adapters run.
+- [Vue](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/en/vue.md): the provider, the composables, which options take refs or getters, server rendering, the 3.3 floor.
+- [Svelte](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/en/svelte.md): `provideNav` and the functions, which options take getters, the provider wrapper for a subtree, server rendering, the 5.0 floor.
+- [Angular](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/en/angular.md): `provideNav` and the `inject*` functions, where the providers go and when they build, which options take signals or getters, server rendering, Zone.js, the 20.0 floor.
+- [Auto-mount](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/en/auto.md): what `@standarx/nav/auto` adds over `createInputSystem`, and what it deliberately does not.
+- [Focus ring](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/en/focus-ring.md): the six custom properties and the two limits of an inline paint. Every `docs/en` page has a French mirror at the same path under `docs/fr`.
+- [Specification](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/specification.md): the problem, the non-goals, the user contract and the numbered requirements.
+- [Roadmap](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/ROADMAP.md): what is still open in v0, and what v1 freezes.
+- [Decision records index](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/adr/README.md): every ADR with what it decides.
+- [ADR-0007 navigation modes](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/adr/0007-navigation-modes.md): `composite` versus `app`.
+- [ADR-0021 native select on television](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/adr/0021-native-select-on-television.md): why the popup is unreachable and what replaces it.
+- [ADR-0022 virtual keyboard](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/adr/0022-virtual-keyboard.md): layouts, insertion, what closes it.
+- [Playground](https://miralabs-tech.github.io/standarnav/): the fixture page, driven by keyboard and gamepad, with a device panel for every option.
+- [Engage and select recipes](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/playground/widgets.ts): `attachEngageable`, `attachSlider`, `attachStepper`, `attachWheelPicker`, `attachListbox`, `attachNativeSelect`, `attachSplitter`.
 
 ## Source
 
-- [Input system](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/input-system.ts): `createInputSystem`, the keydown listener, `activateFocused`.
-- [Intent bus](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/intent-bus.ts): scopes, `trapped`, `base`, `within`.
-- [Keymap](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/keymap.ts): every default key and remote code, the text-entry rule.
-- [Engage](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/engage.ts): `pushEngageScope`.
-- [Spatial engine](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/spatial/spatial.ts): options, the walk, the attributes.
-- [Gamepad engine](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/gamepad/gamepad.ts): options, `setMapping`, `assign`, `rumble`.
-- [Gamepad mapping](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/gamepad/mapping.ts): the standard button table.
-- [Focus ring](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/focus-ring/focus-ring.ts)
-- [On-screen keyboard](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/keyboard/keyboard.ts): `KeyboardLayout`, `KeyboardKey`, `openOn`.
-- [React adapter](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/react/react.tsx)
-- [Debug](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/debug.ts): `explainMove`, `scanNativeSelects`.
-- [Types](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/src/types.ts): `NavigationIntent`, `IntentEvent`, `InputModality`.
+- [Input system](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/input-system.ts): `createInputSystem`, the keydown listener, `activateFocused`.
+- [Intent bus](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/intent-bus.ts): scopes, `trapped`, `base`, `within`.
+- [Keymap](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/keymap.ts): every default key and remote code, the text-entry rule.
+- [Engage](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/engage.ts): `pushEngageScope`.
+- [Spatial engine](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/spatial/spatial.ts): options, the walk, the attributes.
+- [Gamepad engine](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/gamepad/gamepad.ts): options, `setMapping`, `assign`, `rumble`.
+- [Gamepad mapping](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/gamepad/mapping.ts): the standard button table.
+- [Focus ring](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/focus-ring/focus-ring.ts)
+- [On-screen keyboard](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/keyboard/keyboard.ts): `KeyboardLayout`, `KeyboardKey`, `openOn`.
+- [React adapter](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/react/react.tsx)
+- [Debug](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/debug.ts): `explainMove`, `scanNativeSelects`.
+- [Types](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/src/types.ts): `NavigationIntent`, `IntentEvent`, `InputModality`.
 
 ## Optional
 
-- [Competitors](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/research/competitors.md): eighteen projects compared on real focus, attributes, gamepad and framework independence.
-- [TV runtime compatibility](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/docs/research/tv-runtime-compatibility.md): Chromium versions behind Tizen and webOS releases, with vendor URLs.
-- [Contributing](https://raw.githubusercontent.com/StandarX-miralabs-tech/standarnav/main/CONTRIBUTING.md): `bun` only, the gates, size budgets, the documentation rules.
+- [Competitors](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/research/competitors.md): eighteen projects compared on real focus, attributes, gamepad and framework independence.
+- [TV runtime compatibility](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/docs/research/tv-runtime-compatibility.md): Chromium versions behind Tizen and webOS releases, with vendor URLs.
+- [Contributing](https://raw.githubusercontent.com/miralabs-tech/standarnav/main/CONTRIBUTING.md): `bun` only, the gates, size budgets, the documentation rules.

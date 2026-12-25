@@ -60,7 +60,7 @@ function Level() {
 monté dans le même commit que `Dialog`, et React exécute l'effet d'un enfant avant celui de son
 parent : la portée du groupe radio est donc ouverte la première et se retrouve *sous* le piège du
 dialogue. Un piège fait taire ce qui est sous lui, et sans `within` le dialogue faisait taire son
-propre groupe radio ([issue #14](https://github.com/StandarX-miralabs-tech/standarnav/issues/14)).
+propre groupe radio ([issue #14](https://github.com/miralabs-tech/standarnav/issues/14)).
 Avec `within` des deux côtés, une portée sous le piège dont l'élément se trouve dans la surface du
 piège est quand même interrogée — après le piège, parce que l'inclusion ne réordonne pas la pile ;
 le dialogue ne revendique donc que ce qui lui appartient (`back` ici) et laisse passer les flèches.

@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@standarx/nav?color=blue)](https://www.npmjs.com/package/@standarx/nav)
 [![downloads](https://img.shields.io/npm/dm/@standarx/nav?color=blue)](https://www.npmjs.com/package/@standarx/nav)
-[![CI](https://github.com/StandarX-miralabs-tech/standarnav/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/StandarX-miralabs-tech/standarnav/actions/workflows/ci.yml)
+[![CI](https://github.com/miralabs-tech/standarnav/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/miralabs-tech/standarnav/actions/workflows/ci.yml)
 [![core size](https://img.shields.io/badge/core-3.38%20kB%20min%2Bgzip-blue)](docs/adr/0017-size-budgets.md)
 [![dependencies](https://img.shields.io/badge/runtime%20deps-0-blue)](docs/adr/0011-package-layout-and-adapters.md)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -75,7 +75,7 @@ The core is the vanilla API and needs no framework, and `@standarx/nav/auto` is 
 ## Documentation
 
 - [docs/en/](docs/en/): the attribute tables, how a move is decided and what makes an element navigable, React, Vue, Svelte, Angular, the auto-mount helper, the focus ring. Mirrored file by file in [docs/fr/](docs/fr/).
-- [Playground](https://standarx-miralabs-tech.github.io/standarnav/): the fixture page, driven by keyboard and gamepad. `bun run dev` serves it from `src/`, and `playground/widgets.ts` holds the recipes for a slider, a stepper, a wheel picker, a listbox, a splitter and a native `<select>`.
+- [Playground](https://miralabs-tech.github.io/standarnav/): the fixture page, driven by keyboard and gamepad. `bun run dev` serves it from `src/`, and `playground/widgets.ts` holds the recipes for a slider, a stepper, a wheel picker, a listbox, a splitter and a native `<select>`.
 - Browser support: Chromium 85, Safari 15 and Firefox 79 are the declared floor, television runtimes of 2020-2021 are best effort, and no television has been tested ([ADR-0013](docs/adr/0013-browser-baseline-and-fallbacks.md), [docs/research/tv-runtime-compatibility.md](docs/research/tv-runtime-compatibility.md)).
 - [docs/specification.md](docs/specification.md): the problem, the non-goals, the requirements and the gate each public claim has to pass. [docs/adr/README.md](docs/adr/README.md): every decision with its evidence — package layout [ADR-0011](docs/adr/0011-package-layout-and-adapters.md), versioning and release [ADR-0012](docs/adr/0012-versioning-and-release.md).
 - [docs/research/competitors.md](docs/research/competitors.md): eighteen projects compared on real focus, attributes, gamepad and framework independence, with sources.

@@ -6,7 +6,7 @@ Deciders: Wesley Cormier
 
 ## Context
 
-Answers [issue #30](https://github.com/StandarX-miralabs-tech/standarnav/issues/30). An
+Answers [issue #30](https://github.com/miralabs-tech/standarnav/issues/30). An
 `<area href>` of an image map is focused by every engine, and a Tab reaches it, yet `isFocusable`
 answered `false` for it on chromium and webkit, so the d-pad never reached it there; on firefox it
 was a candidate, and every area of one map was scored by the same rect, the image's.
