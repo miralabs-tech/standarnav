@@ -17,7 +17,7 @@ import { isHTMLElement } from "../dom/query";
 import { raf } from "../dom/raf";
 import type { InputPlugin, InputPluginContext } from "../input-system";
 import { isFocusVisible } from "../modality";
-import { focusElement, getFocusables, imageOf, isFocusable } from "../tabbable";
+import { focusElement, getFocusables, imageOf, isFocusable, isTabbable } from "../tabbable";
 import type { IntentEvent, NavigationIntent, Rect } from "../types";
 import {
   ACTIVE_ATTRIBUTE,
@@ -30,6 +30,7 @@ import {
   FOCUSED_ATTRIBUTE,
   IGNORE_SELECTOR,
   SCROLL_ATTRIBUTE,
+  TABBABLE_ENTRY_SELECTOR,
   TRAP_ATTRIBUTE,
   WRAP_ATTRIBUTE,
   wrapsDirection,
@@ -402,6 +403,23 @@ export function spatialPlugin(options: SpatialPluginOptions = {}): SpatialPlugin
     return null;
   }
 
+  /** The first stop Tab would find, through whatever containers it is nested in. ADR-0038. */
+  function firstTabStop(
+    container: HTMLElement,
+    root: HTMLElement,
+    refused: Set<HTMLElement>,
+  ): HTMLElement | null {
+    for (const { element, isContainer } of candidates(container, root, refused)) {
+      if (isContainer) {
+        const inner = firstTabStop(element, root, refused);
+        if (inner !== null) return inner;
+      } else if (isTabbable(element)) {
+        return element;
+      }
+    }
+    return null;
+  }
+
   function enterContainer(
     container: HTMLElement,
     origin: Rect,
@@ -411,7 +429,12 @@ export function spatialPlugin(options: SpatialPluginOptions = {}): SpatialPlugin
   ): HTMLElement | null {
     const strategy = entryStrategy(container.getAttribute(ENTER_ATTRIBUTE));
 
-    if (strategy === "last") {
+    if (strategy === "tabbable") {
+      const stop = firstTabStop(container, root, refused);
+      if (stop !== null) return stop;
+    }
+
+    if (strategy === "last" || strategy === "tabbable") {
       const remembered = memory.get(container)?.deref() ?? null;
       if (
         remembered !== null &&
@@ -419,7 +442,17 @@ export function spatialPlugin(options: SpatialPluginOptions = {}): SpatialPlugin
         isFocusable(remembered) &&
         !refused.has(remembered)
       ) {
-        return remembered;
+        // The tab stop may have moved since: a container entered by it answers for itself,
+        // the outermost one first, as it would if the move had entered it directly.
+        let owner: HTMLElement | null = null;
+        let node = remembered.closest<HTMLElement>(TABBABLE_ENTRY_SELECTOR);
+        while (node !== null && node !== container && container.contains(node)) {
+          owner = node;
+          node = node.parentElement?.closest<HTMLElement>(TABBABLE_ENTRY_SELECTOR) ?? null;
+        }
+        return owner === null
+          ? remembered
+          : (enterContainer(owner, origin, direction, root, refused) ?? remembered);
       }
     }
 

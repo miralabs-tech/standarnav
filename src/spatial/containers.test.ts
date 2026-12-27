@@ -45,6 +45,10 @@ describe("entryStrategy", () => {
     expect(entryStrategy("first")).toBe("first");
     expect(entryStrategy("nearest")).toBe("nearest");
   });
+
+  it("reads the entry by the tab stop", () => {
+    expect(entryStrategy("tabbable")).toBe("tabbable");
+  });
 });
 
 describe("directionAttribute", () => {
