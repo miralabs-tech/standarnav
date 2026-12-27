@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { createInputSystem, type InputSystem } from "../input-system";
 import { type SpatialPlugin, type SpatialPluginOptions, spatialPlugin } from "./spatial";
 
@@ -1757,6 +1758,193 @@ describe("spatialPlugin — a visually-hidden input", () => {
     view.move("down");
 
     expect(view.active()).toBe("r1");
+  });
+});
+
+describe("spatialPlugin — entering by the tab stop (ADR-0038)", () => {
+  const LINKS = ["home", "search", "library", "profile"];
+  const CONTAINER = 'data-snav="container"';
+  const BY_TAB_STOP = `${CONTAINER} data-snav-enter="tabbable"`;
+
+  function item(id: string, left: number, tabIndex = 0, extra = ""): string {
+    return box(id, left, 0, 80, 40, `tabindex="${tabIndex}" ${extra}`);
+  }
+
+  /** Four links under a roving tabindex, Library being the current page. */
+  function links(left = 0): string {
+    return LINKS.map((id, index) => item(id, left + index * 90, id === "library" ? 0 : -1)).join(
+      "",
+    );
+  }
+
+  function zone(id: string, attributes: string, inner: string, left = 0): string {
+    return `<div id="${id}" ${attributes} style="position:absolute;left:${left}px;top:0;width:540px;height:40px">${inner}</div>`;
+  }
+
+  function page(bar: string): Scene {
+    return scene(
+      `${item("above", 0)}<div style="position:absolute;left:0;top:100px;width:540px;height:40px">${bar}</div>`,
+    );
+  }
+
+  /** What the application does when the page changes: one link stays in the tab order. */
+  function setStop(view: Scene, id: string): void {
+    for (const link of LINKS) view.at(link).tabIndex = link === id ? 0 : -1;
+  }
+
+  /** Goes to `id`, takes the stop along as a roving tabindex does, and leaves upwards. */
+  function leaveFrom(view: Scene, id: string): void {
+    view.plugin.focus(`#${id}`);
+    if (LINKS.includes(id)) setStop(view, id);
+    view.move("up");
+    expect(view.active()).toBe("above");
+  }
+
+  async function tabFromAbove(view: Scene): Promise<string> {
+    view.at("above").focus();
+    await userEvent.keyboard("{Tab}");
+    return view.active();
+  }
+
+  it("lands where Tab lands, not on the nearest", async () => {
+    const view = page(zone("bar", BY_TAB_STOP, links()));
+    view.plugin.focus("#above");
+
+    view.move("down");
+
+    expect(view.active()).toBe("library");
+    expect(await tabFromAbove(view)).toBe("library");
+  });
+
+  it("follows the stop the application moved after the bar was left", async () => {
+    const view = page(zone("bar", BY_TAB_STOP, links()));
+    leaveFrom(view, "search");
+    setStop(view, "profile");
+
+    view.move("down");
+
+    expect(view.active()).toBe("profile");
+    expect(await tabFromAbove(view)).toBe("profile");
+  });
+
+  it("follows it through parents that remember the link that was left", () => {
+    const view = page(
+      zone("outer", CONTAINER, zone("header", CONTAINER, zone("bar", BY_TAB_STOP, links()))),
+    );
+    leaveFrom(view, "search");
+    setStop(view, "profile");
+
+    view.move("down");
+
+    expect(view.active()).toBe("profile");
+  });
+
+  it("always takes the first stop of a bar that has several", async () => {
+    const view = page(zone("bar", BY_TAB_STOP, item("logo", 0) + links(90) + item("login", 450)));
+    leaveFrom(view, "search");
+    view.move("down");
+    expect(view.active()).toBe("logo");
+
+    leaveFrom(view, "login");
+    view.move("down");
+
+    expect(view.active()).toBe("logo");
+    expect(await tabFromAbove(view)).toBe("logo");
+  });
+
+  it("comes back to the current page past a logo when the list alone carries the value", () => {
+    const view = page(
+      zone("header", CONTAINER, item("logo", 0) + zone("bar", BY_TAB_STOP, links(), 90)),
+    );
+    leaveFrom(view, "search");
+    setStop(view, "profile");
+    view.move("down");
+    expect(view.active()).toBe("profile");
+
+    leaveFrom(view, "logo");
+    view.move("down");
+
+    expect(view.active()).toBe("logo");
+  });
+
+  it("finds the stop inside a nested container that says nothing", async () => {
+    const view = page(zone("bar", BY_TAB_STOP, zone("group", CONTAINER, links())));
+    view.plugin.focus("#above");
+
+    view.move("down");
+
+    expect(view.active()).toBe("library");
+    expect(await tabFromAbove(view)).toBe("library");
+  });
+
+  it("lets the outermost of two such containers answer for a parent that remembers", () => {
+    const list = zone("list", BY_TAB_STOP, links(), 90);
+    const view = page(zone("outer", CONTAINER, zone("bar", BY_TAB_STOP, item("logo", 0) + list)));
+    leaveFrom(view, "search");
+
+    view.move("down");
+
+    expect(view.active()).toBe("logo");
+  });
+
+  it("falls back to the nearest, then to the memory, with no stop to take", () => {
+    const view = page(zone("bar", BY_TAB_STOP, links()));
+    view.at("library").style.visibility = "hidden";
+    view.plugin.focus("#above");
+    view.move("down");
+    expect(view.active()).toBe("home");
+
+    view.plugin.focus("#profile");
+    view.move("up");
+    view.move("down");
+
+    expect(view.active()).toBe("profile");
+  });
+
+  it("skips a stop that is ignored or has no box", () => {
+    const flat = `<button id="flat" style="position:absolute;width:0;height:0;padding:0;border:0"></button>`;
+    const view = page(
+      zone("bar", BY_TAB_STOP, item("ignored", 0, 0, "data-snav-ignore") + flat + links(90)),
+    );
+    view.plugin.focus("#above");
+
+    view.move("down");
+
+    expect(view.active()).toBe("library");
+  });
+
+  it("hands over to the next stop when the first refuses the focus", () => {
+    const view = page(zone("bar", BY_TAB_STOP, item("logo", 0) + links(90)));
+    view.at("logo").focus = (): void => {};
+    view.plugin.focus("#above");
+
+    view.move("down");
+
+    expect(view.active()).toBe("library");
+  });
+
+  it("changes nothing on an element that is no container", () => {
+    const view = page(
+      zone("header", CONTAINER, zone("bar", 'data-snav-enter="tabbable"', links())),
+    );
+    leaveFrom(view, "search");
+    setStop(view, "profile");
+
+    view.move("down");
+
+    expect(view.active()).toBe("search");
+  });
+
+  it("takes the first of a native radio group, where Tab takes the checked one", async () => {
+    const radio = (id: string, left: number, checked = ""): string =>
+      `<input type="radio" name="size" id="${id}" ${checked} style="position:absolute;left:${left}px;top:0;width:80px;height:40px;margin:0">`;
+    const view = page(zone("bar", BY_TAB_STOP, radio("small", 0) + radio("large", 90, "checked")));
+    view.plugin.focus("#above");
+
+    view.move("down");
+
+    expect(view.active()).toBe("small");
+    expect(await tabFromAbove(view)).toBe("large");
   });
 });
 

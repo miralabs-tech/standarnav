@@ -6,7 +6,7 @@ Deciders: Wesley Cormier
 
 ## Context
 
-`collectNavNodes` (`src/spatial/spatial.ts:170`) turns the document-order list of focusables into the
+`collectNavNodes` (`src/spatial/spatial.ts:171`) turns the document-order list of focusables into the
 candidates of a move. Until this record it kept every focusable that was not ignored, and a
 focusable element that holds other focusables was scored as a candidate like any other.
 
@@ -19,13 +19,13 @@ a plain element, its children were dropped as already seen (the `seen` set of `c
 and the container's entry strategy, `data-snav-enter`, never ran.
 
 The documented opt-out, `data-snav-ignore`, does not help: the engine matches it with `closest`
-(`src/spatial/spatial.ts:177`), so ignoring the host ignores the items inside it too. Ignoring is
+(`src/spatial/spatial.ts:178`), so ignoring the host ignores the items inside it too. Ignoring is
 the opt-out [ADR-0009](0009-hidden-candidates.md) names for removing a candidate.
 
 ## Decision
 
 **1. A host that holds a focusable is not a candidate when it is taken out of the tab order or
-declared a container.** In `collectNavNodes` (`src/spatial/spatial.ts:174-187`) a focusable element
+declared a container.** In `collectNavNodes` (`src/spatial/spatial.ts:175-188`) a focusable element
 is skipped when both hold:
 
 - its `tabindex` **attribute** parses to a negative number, or it matches `[data-snav="container"]`
@@ -69,14 +69,14 @@ a Tab stop and a place to type. Reading the attribute leaves it a stop.
 
 ## Evidence
 
-- Code: `src/spatial/spatial.ts:174-187`, inside `collectNavNodes`; the container selector at
+- Code: `src/spatial/spatial.ts:175-188`, inside `collectNavNodes`; the container selector at
   `src/spatial/containers.ts:10`.
 - Tests: the describe "a focusable host that holds focusables" in
-  `src/spatial/spatial.browser.test.ts:514-581`, six cases: "is never the target of a move, and its
-  children are" (line 525), "is entered as a container when it is also declared one" (534), "is
-  entered as a container when it is declared one and stays in the tab order" (543), "stays a target
-  while it holds nothing focusable" (552), "keeps an editing host that holds a control, whatever its
-  tabIndex reads" (564) and "keeps a host that is in the tab order and not a container" (573).
+  `src/spatial/spatial.browser.test.ts:515-582`, six cases: "is never the target of a move, and its
+  children are" (line 526), "is entered as a container when it is also declared one" (535), "is
+  entered as a container when it is declared one and stays in the tab order" (544), "stays a target
+  while it holds nothing focusable" (553), "keeps an editing host that holds a control, whatever its
+  tabIndex reads" (565) and "keeps a host that is in the tab order and not a container" (574).
 - Measured 2026-11-09 without the rule, by stashing the code: three of the six fail, the first
   three above.
 - Measured 2026-11-09 with the rule: `SNAV_BROWSER=<engine> bun run test --project browser

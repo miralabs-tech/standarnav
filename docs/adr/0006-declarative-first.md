@@ -26,7 +26,7 @@ the author can refine the result by adding attributes where they matter.
 
 standarnav's value comes from working on pages nobody prepared for it. That points
 at declaration, and the engine here is already built that way:
-`src/spatial/containers.ts` is forty-seven lines of attribute constants and three
+`src/spatial/containers.ts` is forty-eight lines of attribute constants and three
 pure parsers — `blocksDirection`, `wrapsDirection` and `entryStrategy` — and the
 plugin's own header states the intent (`src/spatial/spatial.ts:9-11`).
 
@@ -41,7 +41,7 @@ Read attributes (contract; the `data-snav-` prefix itself is decided in
 | Attribute | On | Meaning |
 | --- | --- | --- |
 | `data-snav="container"` | a container | Scores as one unit from outside; confines movement to its children from inside. |
-| `data-snav-enter` | a container | Where to land on entry: `last` (default), `first`, `nearest`. |
+| `data-snav-enter` | a container | Where to land on entry: `last` (default), `first`, `nearest`; `tabbable` since 2026-12-27 ([ADR-0038](0038-enter-by-the-first-tab-stop.md)). |
 | `data-snav-wrap` | a container | Wrap at the edge: `x`, `y`, `both`, or bare for both. |
 | `data-snav-block` | a container | Refuse to leave: a space-separated direction list, or bare for every direction. |
 | `data-snav-trap` | a container | Movement never leaves, whatever the geometry says. |
@@ -105,8 +105,8 @@ Three rules complete the decision.
   that sub-tree through an attribute, and two mounted roots can steal from each
   other. Options: resolve within `root`, keep document scope and document it, or
   make it an option. Still not resolved: the behaviour is unchanged at HEAD
-  (`src/spatial/spatial.ts:504-512`, and `spatial.focus(target)` resolves a selector
-  the same way at `:666`). That is why this ADR is Accepted on
+  (`src/spatial/spatial.ts:537-545`, and `spatial.focus(target)` resolves a selector
+  the same way at `:699`). That is why this ADR is Accepted on
   the principle and this paragraph is flagged as pending.
 - The attribute constants themselves stay private to the package: they are read
   from the markup, so the contract is the attribute names of
@@ -129,9 +129,9 @@ than an invention. See the [competitor comparison](../research/competitors.md).
 
 ## Evidence
 
-- `containers.ts` in full — nine attribute constants and the three pure parsers —
-  `src/spatial/containers.ts:1-47`. Rule 2 is the parser itself: `entryStrategy` at
-  `:41-43` returns `last` for anything that is not `first` or `nearest`, absent and
+- `containers.ts` in full — nine attribute constants, the entry selector and the three pure parsers —
+  `src/spatial/containers.ts:1-48`. Rule 2 is the parser itself: `entryStrategy` at
+  `:42-44` returns `last` for anything that is not `first`, `nearest` or `tabbable`, absent and
   empty included, and `src/spatial/containers.test.ts:38-42` asserts exactly that for
   `null` and for `"nonsense"`. `blocksDirection` and `wrapsDirection` are pinned the
   same way, empty string included, at `src/spatial/containers.test.ts:4-36`. The module
@@ -143,20 +143,20 @@ than an invention. See the [competitor comparison](../research/competitors.md).
   becomes navigable with no application code. The imperative surface is for the cases
   attributes cannot express" — `src/spatial/spatial.ts:9-11`.
 - `body` is the default root, which is rule 1: `rootOf()` returns
-  `options.root ?? document.body`, `src/spatial/spatial.ts:277-281`; and `containerOf()`
-  returns that root when no declared container encloses the element, `:148-151`.
+  `options.root ?? document.body`, `src/spatial/spatial.ts:278-282`; and `containerOf()`
+  returns that root when no declared container encloses the element, `:149-152`.
 - The imperative surface is exactly five members, and countably so: the
-  `SpatialPlugin` interface at `src/spatial/spatial.ts:89-96` declares `move`, `focus`,
+  `SpatialPlugin` interface at `src/spatial/spatial.ts:90-97` declares `move`, `focus`,
   `focusFirst`, `onWillMove` and `onBoundsHit` and nothing else, and the returned object
-  at `:659-680` implements those five — `move` and `focusFirst` delegated, the other
+  at `:692-713` implements those five — `move` and `focusFirst` delegated, the other
   three inline.
 - Redirection selectors are resolved on the document rather than on the configured
-  root: `src/spatial/spatial.ts:504-512`, and `focus(target)` resolves a string the
-  same way at `:662-670`.
+  root: `src/spatial/spatial.ts:537-545`, and `focus(target)` resolves a string the
+  same way at `:695-703`.
 - The written attributes are output and never read back as configuration: `remember()`
   clears the stale markers, sets `FOCUSED_ATTRIBUTE` on the element and
   `ACTIVE_ATTRIBUTE` on every container up the path to it —
-  `src/spatial/spatial.ts:288-304`. Both tables of the Decision are the published
+  `src/spatial/spatial.ts:289-305`. Both tables of the Decision are the published
   contract, and `README.md` carries both under Usage — the attributes read, then the
   nine written. That second table has grown since this record was accepted: the
   on-screen keyboard ([ADR-0022](0022-virtual-keyboard.md)) added `data-snav-editing`
@@ -165,9 +165,9 @@ than an invention. See the [competitor comparison](../research/competitors.md).
   ([ADR-0001](0001-name-scope-and-attribute-prefix.md), amended the same day), so a
   reader who remembers four should look again.
 - Proof that unprepared markup navigates, executable rather than anecdotal: the fixture
-  at `src/spatial/spatial.browser.test.ts:62` is "a three by three grid of plain
+  at `src/spatial/spatial.browser.test.ts:63` is "a three by three grid of plain
   buttons, carrying no attributes whatsoever", and the `spatialPlugin — plain HTML`
-  block at `:73-88` walks it down, right, down, left and up in
+  block at `:74-89` walks it down, right, down, left and up in
   `it("makes an unannotated grid navigable with no application code")`, asserting
   `document.activeElement` at every step. That a site rendered by a third party was
   walked the same way is inherited from the predecessor implementation
@@ -181,7 +181,7 @@ than an invention. See the [competitor comparison](../research/competitors.md).
   ([ADR-0002](0002-license-and-copyright.md)) and not re-derived here. It is adopted,
   not invented on the spot, and it is independently visible in the code this ADR
   governs: `src/spatial/containers.ts:2-4`, `src/spatial/spatial.ts:9-11`, and proven
-  executably at `src/spatial/spatial.browser.test.ts:73-88`.
+  executably at `src/spatial/spatial.browser.test.ts:74-89`.
 - Competitor declarativity: the declarative-HTML column of the Norigin, bamlab,
   WICG, css-nav-1, Tabster and `@bbc/tv-lrud-spatial` sheets.
   Committed table: [competitor comparison](../research/competitors.md).

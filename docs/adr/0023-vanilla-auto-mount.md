@@ -17,10 +17,10 @@ the vanilla API; the only vanilla-specific artefact is an auto-mount helper"
 That sentence sets the bar this record has to clear. The core already mounts in one call —
 `createInputSystem({ plugins: [spatialPlugin()] })` — and the spatial engine already reads the
 markup with no configuration: it defaults its root to `document.body` and finds containers by
-`[data-snav="container"]` alone (`src/spatial/spatial.ts:277-281`,
+`[data-snav="container"]` alone (`src/spatial/spatial.ts:278-282`,
 `src/spatial/containers.ts:10`), then reads `data-snav-enter`, `-wrap`, `-block`, `-trap`,
 `-scroll`, `-ignore` and the four `data-snav-<direction>` redirections off the elements as it
-walks them (`src/spatial/containers.ts:10-18`, `:45-47`). [ROADMAP.md](../../ROADMAP.md)
+walks them (`src/spatial/containers.ts:10-18`, `:46-48`). [ROADMAP.md](../../ROADMAP.md)
 describes the v1 item as "build the containers from the attributes with no framework", and that
 description is wrong about this engine: the containers are already built from the attributes,
 by the plugin, with no framework and no helper. A helper that restated that would be a subpath
@@ -141,8 +141,8 @@ in the Evidence below are what was measured on the day they name.
   `AutoPlugins` (`:47`), `AutoMountOptions` (`:49-56`), `AutoMount` (`:58-63`), `readMode`
   (`:65-67`), `autoMount` (`:69`), the still-parsing branch (`:97-103`).
 - What the spatial engine already reads without a helper: `rootOf` defaulting to `document.body`
-  (`src/spatial/spatial.ts:277-281`), `CONTAINER_SELECTOR` and the eight container attributes
-  (`src/spatial/containers.ts:10-18`), `directionAttribute` (`:45-47`).
+  (`src/spatial/spatial.ts:278-282`), `CONTAINER_SELECTOR` and the eight container attributes
+  (`src/spatial/containers.ts:10-18`), `directionAttribute` (`:46-48`).
 - That `data-snav-mode` was new on this date: `MODALITY_ATTRIBUTE = "data-snav-input"`
   (`src/modality.ts:19`) is the only other `mode`-shaped name in the package and is written by
   the library rather than read from the page; ADR-0007's only mention of `data-snav-mode` is the

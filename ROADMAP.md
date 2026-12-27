@@ -157,7 +157,7 @@ request that carried it (second amendment of that date).
       `contains` in `src/dom/query.ts:24` already walks out through hosts and is deliberately unused
       — the seam the v1 path will call. The inconsistency is deliberate and documented in
       [ADR-0008](docs/adr/0008-shadow-dom.md), whose skipped acceptance fixture stays in place until
-      this lands (`src/spatial/spatial.browser.test.ts:994-1016`). The direction is full coherence:
+      this lands (`src/spatial/spatial.browser.test.ts:995-1017`). The direction is full coherence:
       walk from the scan root collecting `element.shadowRoot`, one `querySelectorAll` per open root
       concatenated in document order, replace `Node.contains` with the shadow-aware `contains` in
       the spatial hot path, and resolve `document.activeElement` through `shadowRoot.activeElement`
@@ -188,7 +188,7 @@ request that carried it (second amendment of that date).
 - [ ] Other TV platforms not in the default keymap today: Roku, Fire TV, Android TV
 - [ ] Focus ring positioned with CSS anchor positioning instead of a WAAPI overlay, once the
       baseline allows it
-- [ ] Revisit `MAX_CONTAINER_DEPTH`, 16 today (`src/spatial/spatial.ts:60`), if a real layout ever
+- [ ] Revisit `MAX_CONTAINER_DEPTH`, 16 today (`src/spatial/spatial.ts:61`), if a real layout ever
       hits it — measure first
 - Not planned: publishing to GitHub Packages, declined by the owner on 23-09-2026. Installing a public
   npm package from it still needs an access token, and its documentation scopes a package to the name

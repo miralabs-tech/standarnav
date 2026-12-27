@@ -60,6 +60,9 @@ byte left, so any change to the core needs the amendment first. The spatial line
 Measured 2026-12-27 the same way, with the amendment of that date to ADR-0026: the spatial line is
 3 888 B of its 4 096 B cap, 208 bytes left.
 
+Measured again later on 2026-12-27, with ADR-0038: the spatial line is 4 016 B of its 4 096 B cap,
+80 bytes left.
+
 A one-line change to `src/debug.ts`, `src/gamepad/`, `src/keyboard/layouts/azerty.ts`,
 `src/keyboard/layouts/qwerty.ts` or `src/svelte/` can go red, and so can one to `src/internal/`,
 which every adapter line carries. Run `bun run build && bun run check:size` first, and if the line
@@ -77,12 +80,12 @@ will not fit, write the amendment commit before the code commit.
   the next one below it. The pull request body follows the same rule: sections are dated
   and appended.
 - Test counts are written in prose in several documents. After adding or removing a test,
-  grep the tree for the old totals (`688 passed`, `689`, `34 files`, and the per-project
+  grep the tree for the old totals (`701 passed`, `702`, `34 files`, and the per-project
   figures) and fix every one in the same commit. A count that carries its own date —
   "on 2026-09-21", or a dated amendment — is a measurement, not a stale claim: leave it.
 - Numbers, `sed` and scripted replacements corrupt Markdown and TypeScript in ways a diff
   hides. Reread the whole diff before committing.
-- ADRs: one per pull request, next free number is ADR-0038, the skeleton and the index are
+- ADRs: one per pull request, next free number is ADR-0039, the skeleton and the index are
   in `docs/adr/README.md`. ADR-0004 was withdrawn on 2026-09-20 and its number is not reused.
 
 ## What never reaches a committed file

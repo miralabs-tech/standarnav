@@ -40,7 +40,7 @@ const input = createInputSystem({ plugins: [gamepadPlugin(), spatialPlugin({ mod
 | Attribute | Placed on | Value | Effect |
 |---|---|---|---|
 | `data-snav="container"` | any element | fixed | Declares a navigation container; moves are scored inside it first. |
-| `data-snav-enter` | a container | `last` \| `first` \| `nearest` | Which element takes focus when a move enters. Default `last`. |
+| `data-snav-enter` | a container | `last` \| `first` \| `nearest` \| `tabbable` | Which element takes focus when a move enters. Default `last`. |
 | `data-snav-wrap` | a container | `x` \| `y` \| `both`, or bare | Wraps to the opposite edge instead of leaving the container. |
 | `data-snav-block` | a container | directions separated by spaces, or bare | Blocks those exits; bare blocks every one. |
 | `data-snav-trap` | a container | bare | A move never leaves this container. |

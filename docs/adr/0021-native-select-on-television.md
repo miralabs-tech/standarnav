@@ -50,7 +50,7 @@ leaves the engine's sight.
 Two mechanics of the bus make that work, and both are easy to get wrong:
 
 - **The trapped scope does not confine the focus.** The spatial engine is pushed as a `base` scope
-  (`src/spatial/spatial.ts:604`) and a base scope is asked even through a trap — which is the case
+  (`src/spatial/spatial.ts:637`) and a base scope is asked even through a trap — which is the case
   `base` exists for. Confinement comes from `data-snav-trap` on the container. The scope silences
   the components in between; the attribute is what keeps the engine inside.
 - **Inside a trap, A does not click the focused element.** `select` is not one of the three intents

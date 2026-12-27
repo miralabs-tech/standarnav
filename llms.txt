@@ -54,7 +54,7 @@ The system: `pushScope(handler, { trapped?, base?, within? })` returns a dispose
 | Attribute | On | Value |
 |---|---|---|
 | `data-snav="container"` | any element | declares a navigation container; moves are scored inside it first, nested containers count as one candidate |
-| `data-snav-enter` | a container | `last` (default; falls back to `nearest`), `first`, `nearest` |
+| `data-snav-enter` | a container | `last` (default; falls back to `nearest`), `first`, `nearest`, `tabbable` (the first tab stop; with none, as `last`) |
 | `data-snav-wrap` | a container | `x`, `y`, `both`, or bare |
 | `data-snav-block` | a container | directions separated by spaces, or bare for all |
 | `data-snav-trap` | a container | bare; a move never leaves it |

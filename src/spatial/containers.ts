@@ -16,8 +16,9 @@ export const TRAP_ATTRIBUTE = "data-snav-trap";
 export const SCROLL_ATTRIBUTE = "data-snav-scroll";
 export const FOCUSED_ATTRIBUTE = "data-snav-focused";
 export const ACTIVE_ATTRIBUTE = "data-snav-active";
+export const TABBABLE_ENTRY_SELECTOR: string = `${CONTAINER_SELECTOR}[${ENTER_ATTRIBUTE}="tabbable"]`;
 
-export type EntryStrategy = "last" | "first" | "nearest";
+export type EntryStrategy = "last" | "first" | "nearest" | "tabbable";
 
 /** `data-snav-block="left right"`, or bare to block every way out. */
 export function blocksDirection(value: string | null, direction: MoveDirection): boolean {
@@ -39,7 +40,7 @@ export function wrapsDirection(value: string | null, direction: MoveDirection): 
  * not this parser's.
  */
 export function entryStrategy(value: string | null): EntryStrategy {
-  return value === "first" || value === "nearest" ? value : "last";
+  return value === "first" || value === "nearest" || value === "tabbable" ? value : "last";
 }
 
 export function directionAttribute(direction: MoveDirection): string {
