@@ -4,13 +4,14 @@
  * test (ADR-0026). Measured 2026-09-23 on chromium, firefox and webkit: ArrowDown and
  * ArrowRight check the next radio and take the focus with them, ArrowRight and
  * ArrowLeft step a range by one. Only chromium and firefox wrap from the last radio to
- * the first, so nothing here presses past the end of the group.
+ * the first, so what presses past an end in `app` mode asserts that nothing moves, and in
+ * `composite` that the key was left alone.
  */
 
 import { afterEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { createInputSystem, type InputSystem } from "./input-system";
-import { spatialPlugin } from "./spatial/spatial";
+import { type SpatialMode, type SpatialPlugin, spatialPlugin } from "./spatial/spatial";
 import type { NavigationIntent } from "./types";
 
 const cleanups: VoidFunction[] = [];
@@ -38,6 +39,7 @@ const CONTROLS = `
 
 interface Scene {
   readonly input: InputSystem;
+  readonly plugin: SpatialPlugin;
   /** Every target the spatial engine was about to focus, in order. */
   readonly moves: string[];
   at(id: string): HTMLElement;
@@ -45,13 +47,13 @@ interface Scene {
   active(): string;
 }
 
-function scene(): Scene {
+function scene(html = CONTROLS, mode: SpatialMode = "app"): Scene {
   const host = document.createElement("div");
   host.style.cssText = "position:fixed;left:0;top:0;width:560px;height:340px";
-  host.innerHTML = CONTROLS;
+  host.innerHTML = html;
   document.body.append(host);
 
-  const plugin = spatialPlugin({ root: host, mode: "app" });
+  const plugin = spatialPlugin({ root: host, mode });
   const input = createInputSystem({ plugins: [plugin] });
   const moves: string[] = [];
   const stopWatching = plugin.onWillMove((event) => moves.push(event.to.id));
@@ -63,6 +65,7 @@ function scene(): Scene {
 
   return {
     input,
+    plugin,
     moves,
     at: (id): HTMLElement => host.querySelector(`#${id}`) as HTMLElement,
     checked: (): string => host.querySelector<HTMLInputElement>(":checked")?.id ?? "",
@@ -164,5 +167,89 @@ describe("app mode, a native control and no such scope", () => {
     expect(range.value).toBe("5");
 
     expect(view.moves).toEqual(["r2", "beside"]);
+  });
+});
+
+describe("an arrow with nowhere to go from a native radio", () => {
+  function group(display: "block" | "inline-block", dir: "ltr" | "rtl", checked: string): string {
+    const radios = ["r1", "r2", "r3"].map(
+      (id) =>
+        `<label style="display:${display}"><input type="radio" name="size" id="${id}"${
+          id === checked ? " checked" : ""
+        }> ${id}</label>`,
+    );
+    return `<div id="group" dir="${dir}">${radios.join("")}</div>`;
+  }
+
+  it.each([
+    ["the top of a column", "block", "ltr", "r1", "ArrowUp"],
+    ["the bottom of a column", "block", "ltr", "r3", "ArrowDown"],
+    ["the start of a row", "inline-block", "ltr", "r1", "ArrowLeft"],
+    ["the end of a row", "inline-block", "ltr", "r3", "ArrowRight"],
+    ["the start of a right-to-left row", "inline-block", "rtl", "r1", "ArrowRight"],
+    ["the end of a right-to-left row", "inline-block", "rtl", "r3", "ArrowLeft"],
+    ["the side of a column", "block", "ltr", "r1", "ArrowRight"],
+  ] as const)("checks nothing in app mode at %s", async (_, display, dir, from, key) => {
+    const view = scene(group(display, dir, from));
+    let changes = 0;
+    view.at("group").addEventListener("change", () => changes++);
+    view.at(from).focus();
+
+    await userEvent.keyboard(`{${key}}`);
+
+    expect(view.checked()).toBe(from);
+    expect(view.active()).toBe(from);
+    expect(changes).toBe(0);
+  });
+
+  it("checks nothing when the application vetoes the move", async () => {
+    const view = scene(group("block", "ltr", "r1"));
+    view.plugin.onWillMove((event) => event.preventDefault());
+    view.at("r1").focus();
+
+    await userEvent.keyboard("{ArrowDown}");
+
+    expect(view.checked()).toBe("r1");
+    expect(view.active()).toBe("r1");
+  });
+
+  it("still leaves the group when a scope declines its end and a neighbour lies beyond", async () => {
+    const view = scene(group("block", "ltr", "r2") + button("below", 10, 240));
+    cleanups.push(
+      view.input.pushScope((event) =>
+        event.intent === "moveDown" && view.active() !== "r3" ? "native" : false,
+      ),
+    );
+    view.at("r2").focus();
+
+    await userEvent.keyboard("{ArrowDown}");
+    expect(view.checked()).toBe("r3");
+    expect(view.moves).toEqual([]);
+
+    await userEvent.keyboard("{ArrowDown}");
+    expect(view.active()).toBe("below");
+    expect(view.checked()).toBe("r3");
+  });
+
+  it("leaves the key to the browser in composite mode, and on any other control", async () => {
+    const prevented: boolean[] = [];
+    const watch = (event: KeyboardEvent): void => {
+      prevented.push(event.defaultPrevented);
+    };
+    window.addEventListener("keydown", watch);
+    cleanups.push(() => window.removeEventListener("keydown", watch));
+
+    const composite = scene(group("block", "ltr", "r3"), "composite");
+    composite.at("r3").focus();
+    await userEvent.keyboard("{ArrowDown}");
+    composite.input.destroy();
+
+    const view = scene(`<input type="range" id="range" min="0" max="10" value="5">`);
+    const range = view.at("range") as HTMLInputElement;
+    range.focus();
+    await userEvent.keyboard("{ArrowRight}");
+
+    expect(prevented).toEqual([false, false]);
+    expect(range.value).toBe("6");
   });
 });

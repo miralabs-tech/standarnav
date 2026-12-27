@@ -581,7 +581,11 @@ export function spatialPlugin(options: SpatialPluginOptions = {}): SpatialPlugin
     // APG-strict by default: arrow keys belong to whatever composite has the focus,
     // and only Tab crosses between them. A gamepad has no Tab, so it crosses anyway.
     if (mode === "composite" && event.source === "keyboard") return false;
-    return move(direction);
+    const from = activeElement();
+    if (move(direction)) return true;
+    // Unserved, the browser would wrap a native radio group and check a radio nobody chose.
+    if (event.source === "keyboard" && from?.matches("input[type=radio]")) event.preventDefault();
+    return false;
   }
 
   return {
