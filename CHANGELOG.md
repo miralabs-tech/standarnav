@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/miralabs-tech/standarnav/compare/v0.4.3...v0.5.0) (2026-12-27)
+
+
+### Features
+
+* **spatial:** data-snav-enter="tabbable" enters a container by its first tab stop ([571c186](https://github.com/miralabs-tech/standarnav/commit/571c1867e8f3ab831dce6aca871882a7f6ceab9c))
+
 ## [0.4.3](https://github.com/miralabs-tech/standarnav/compare/v0.4.2...v0.4.3) (2026-12-27)
 
 
