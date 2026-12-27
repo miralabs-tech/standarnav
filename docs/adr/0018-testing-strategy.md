@@ -22,9 +22,9 @@ re-derived here. What the port produced is countable in this repository instead,
 below record it: 357 passed and 1 skipped across 23 test files today.
 
 Those browser tests are not unit tests of a plugin in isolation:
-`src/spatial/spatial.browser.test.ts:2` and `src/gamepad/gamepad.browser.test.ts:2` both import
+`src/spatial/spatial.browser.test.ts:3` and `src/gamepad/gamepad.browser.test.ts:2` both import
 `createInputSystem`, and the scene helper mounts the plugin inside it
-(`src/spatial/spatial.browser.test.ts:33-34`). The scope stack, the keyboard source and the modality
+(`src/spatial/spatial.browser.test.ts:34-35`). The scope stack, the keyboard source and the modality
 writer are therefore under test on every assertion.
 
 Two blind spots came with the suite. The benchmark measured `findBestCandidate` alone — inherited
@@ -52,7 +52,7 @@ take `.tsx`, because the React adapter and its tests are `.tsx` (`:26-27`, `:42`
 **2. Fixtures are positioned with inline styles only, never with CSS classes.** A geometric test
 must read as its own specification: the numbers the assertion depends on are in the fixture string,
 not in a stylesheet a later refactor can move. The `box()` helper here is that discipline in one
-function (`src/spatial/spatial.browser.test.ts:12-14`, one `style="position:absolute;left:…"` per
+function (`src/spatial/spatial.browser.test.ts:13-15`, one `style="position:absolute;left:…"` per
 box).
 
 **3. The "never virtual focus" gate.** Every move assertion reads `document.activeElement`, never a
@@ -87,14 +87,14 @@ not cover:
 
 | Test to add | Why |
 |---|---|
-| Scroll-and-rescan on a virtualised scroller | `scrollAndRescan` (`src/spatial/spatial.ts:462-489`) re-enters the move one frame of `raf` later, behind a `rescanning` lock, untested |
-| `pointerFollowsFocus` in `app` mode | default-on path, `followPointer` at `src/spatial/spatial.ts:251`, untested |
-| `data-snav-scroll="center"` | rail centring, the `SCROLL_ATTRIBUTE` read at `src/spatial/spatial.ts:312`, untested |
+| Scroll-and-rescan on a virtualised scroller | `scrollAndRescan` (`src/spatial/spatial.ts:495-522`) re-enters the move one frame of `raf` later, behind a `rescanning` lock, untested |
+| `pointerFollowsFocus` in `app` mode | default-on path, `followPointer` at `src/spatial/spatial.ts:252`, untested |
+| `data-snav-scroll="center"` | rail centring, the `SCROLL_ATTRIBUTE` read at `src/spatial/spatial.ts:313`, untested |
 | `explainMove` parity with the real winner | the diagnostic re-implemented the winner rule instead of sharing it, inherited from the predecessor implementation ([ADR-0002](0002-license-and-copyright.md)) and not re-derived here |
-| The spatial plugin's handling of `scrollX` | `scrollY` is covered by four cases (`src/spatial/spatial.browser.test.ts:398-448`); no case emits `scrollX` into the plugin |
+| The spatial plugin's handling of `scrollX` | `scrollY` is covered by four cases (`src/spatial/spatial.browser.test.ts:399-449`); no case emits `scrollX` into the plugin |
 | Zero-size filter with one zero dimension | the filter tested both dimensions, `width === 0 && height === 0` — inherited from the predecessor implementation ([ADR-0002](0002-license-and-copyright.md)) and not re-derived here — so a 0x40 element stayed a candidate; [ADR-0009](0009-hidden-candidates.md) requires this fixture before the filter changes |
 | `WeakRef` fallback path | the strong reference validated with `isConnected`, the fallback the browser baseline requires, needs its own run |
-| The inherited hard limits | `MAX_CONTAINER_DEPTH = 16` (`src/spatial/spatial.ts:60`), `MAX_PADS = 4` (`src/gamepad/gamepad.ts:43`) and `MAX_BUTTONS = 20` (`:58`) are asserted nowhere; one fixture each pins the behaviour at the boundary |
+| The inherited hard limits | `MAX_CONTAINER_DEPTH = 16` (`src/spatial/spatial.ts:61`), `MAX_PADS = 4` (`src/gamepad/gamepad.ts:43`) and `MAX_BUTTONS = 20` (`:58`) are asserted nowhere; one fixture each pins the behaviour at the boundary |
 
 **7. Benchmarks: two, not one — and neither exists yet.** The intent stands: `findBestCandidate` on
 200 and 2 000 candidates, plus a second benchmark measuring an end-to-end move — candidate
@@ -121,14 +121,14 @@ the file that covers it.
 
 | Row of decision 6 | Covered by |
 |---|---|
-| Scroll-and-rescan on a virtualised scroller | `src/spatial/spatial.browser.test.ts:852-910` — two cases: it scrolls when nothing is reachable and lands a frame later (`:879`), and it scrolls four fifths of the viewport rather than a whole one (`:899`) |
-| `pointerFollowsFocus` in `app` mode | `src/spatial/spatial.browser.test.ts:651-684` — three cases, including that it is off in `composite` and that it bypasses the `onWillMove` veto |
-| `data-snav-scroll="center"` | `src/spatial/spatial.browser.test.ts:686-720` — centres when the container asks, stays at `nearest` when it does not |
+| Scroll-and-rescan on a virtualised scroller | `src/spatial/spatial.browser.test.ts:853-911` — two cases: it scrolls when nothing is reachable and lands a frame later (`:880`), and it scrolls four fifths of the viewport rather than a whole one (`:900`) |
+| `pointerFollowsFocus` in `app` mode | `src/spatial/spatial.browser.test.ts:652-685` — three cases, including that it is off in `composite` and that it bypasses the `onWillMove` veto |
+| `data-snav-scroll="center"` | `src/spatial/spatial.browser.test.ts:687-721` — centres when the container asks, stays at `nearest` when it does not |
 | `explainMove` parity with the real winner | `src/debug.browser.test.ts:56-111` and `:113-196` — see the reversal below |
-| The spatial plugin's handling of `scrollX` | `src/spatial/spatial.browser.test.ts:784-850` — five cases: both signs, a zero value, the 24-pixel rate at full and half deflection, and silence when scrolling is off |
-| Zero-size filter with one zero dimension | `src/spatial/spatial.browser.test.ts:722-770` — three cases pinning the `||` filter [ADR-0009](0009-hidden-candidates.md) C1 shipped in this pull request: no size at all (`:737`), flat on a single axis (`:746`), and a 1px hairline kept (`:760`), which is the bound that stops the rule reaching a real target |
-| `WeakRef` fallback path | `src/spatial/spatial.browser.test.ts:933-965` — the property is deleted from `globalThis` for the duration of the case, so the strong-reference branch actually runs |
-| The inherited hard limits | depth 16 at `src/spatial/spatial.browser.test.ts:912-931`; `MAX_PADS = 4` and `MAX_BUTTONS = 20` at `src/gamepad/gamepad.browser.test.ts:303-325`, driven by a harness offering six slots and a settable button count so the engine's own bound is what the assertion reads |
+| The spatial plugin's handling of `scrollX` | `src/spatial/spatial.browser.test.ts:785-851` — five cases: both signs, a zero value, the 24-pixel rate at full and half deflection, and silence when scrolling is off |
+| Zero-size filter with one zero dimension | `src/spatial/spatial.browser.test.ts:723-771` — three cases pinning the `||` filter [ADR-0009](0009-hidden-candidates.md) C1 shipped in this pull request: no size at all (`:738`), flat on a single axis (`:747`), and a 1px hairline kept (`:761`), which is the bound that stops the rule reaching a real target |
+| `WeakRef` fallback path | `src/spatial/spatial.browser.test.ts:934-966` — the property is deleted from `globalThis` for the duration of the case, so the strong-reference branch actually runs |
+| The inherited hard limits | depth 16 at `src/spatial/spatial.browser.test.ts:913-932`; `MAX_PADS = 4` and `MAX_BUTTONS = 20` at `src/gamepad/gamepad.browser.test.ts:303-325`, driven by a harness offering six slots and a settable button count so the engine's own bound is what the assertion reads |
 
 **The `explainMove` row is reversed, not filled.** Decision 6 recorded that the diagnostic
 re-implemented the winner rule instead of sharing it. That is no longer true: `src/debug.ts` imports
@@ -163,7 +163,7 @@ this is that decision taken one level further up than a single plugin.
 **Suite state on the day of this amendment.** `bun run test:unit` → 100 passed in 10 files.
 `bun run test:browser` → 243 passed and 1 skipped in 12 files. 343 passed, 1 skipped in total,
 across 22 test files. The single skip is the shadow-DOM fixture of
-[ADR-0008](0008-shadow-dom.md) (`src/spatial/spatial.browser.test.ts:994-1016`), which ships skipped
+[ADR-0008](0008-shadow-dom.md) (`src/spatial/spatial.browser.test.ts:995-1017`), which ships skipped
 on purpose. Both commands run in this repository on 2026-09-21, vitest 5.0.1, the browser project
 on chromium.
 
@@ -244,14 +244,14 @@ across 23 test files. The single skip is still the shadow-DOM fixture of
   Angular packages the tests load, the unit project included (`.github/workflows/ci.yml:204-228`).
 - Suite counts, this repository, 2026-09-21: `bun run test:unit` → 100 passed in 10 files;
   `bun run test:browser` → 243 passed, 1 skipped, in 12 files. The skip is
-  `src/spatial/spatial.browser.test.ts:995` ([ADR-0008](0008-shadow-dom.md)).
+  `src/spatial/spatial.browser.test.ts:996` ([ADR-0008](0008-shadow-dom.md)).
 - Port budget: roughly 160 core cases and 8 React-adapter cases, inherited from the predecessor
   implementation ([ADR-0002](0002-license-and-copyright.md)) and not re-derived here. The bullet
   above is the figure a reader of this repository can check instead.
-- `src/spatial/spatial.browser.test.ts:12-14` and `:26-38`: `box()` builds every fixture from one
+- `src/spatial/spatial.browser.test.ts:13-15` and `:27-39`: `box()` builds every fixture from one
   inline `style="position:absolute;left:…"` string, and `scene()` is the scene helper —
-  `spatialPlugin({ root: host, ...options })` at `:33`, then
-  `createInputSystem({ plugins: [plugin] })` at `:34`.
+  `spatialPlugin({ root: host, ...options })` at `:34`, then
+  `createInputSystem({ plugins: [plugin] })` at `:35`.
 - `src/gamepad/gamepad.browser.test.ts:41-59`: `harness()` holds a `GamepadRuntime` stub with a
   single pending frame callback.
 - Scope of the inherited measurement: `findBestCandidate` on 200 and 2 000 candidates, inherited

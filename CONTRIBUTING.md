@@ -81,7 +81,7 @@ reports them on the pull request. Measured on the same date: `bun run test:unit`
 is 110 tests in 11 files, `bun run test:browser` is 257 passed and 1 skipped in
 13 files — 367 passed and 1 skipped in total. The
 one skip is a documented shadow-DOM fixture
-(`src/spatial/spatial.browser.test.ts:995`, [ADR-0008](docs/adr/0008-shadow-dom.md)),
+(`src/spatial/spatial.browser.test.ts:996`, [ADR-0008](docs/adr/0008-shadow-dom.md)),
 not a test someone silenced. A red CI is about your change; treat it that way.
 
 Measured again on 2026-09-26 with the same commands: `bun run test:unit` is
@@ -139,6 +139,11 @@ Measured on 2026-12-27, with the ten tests of the amendment of that date to
 [ADR-0026](docs/adr/0026-native-handler-answer.md): `bun run test:unit` is 142 tests in 15 files,
 `bun run test:browser` on chromium is 546 passed and 1 skipped in 19 files — 688 passed and 1
 skipped (689) in 34 files in total, the skip unchanged.
+
+Measured again later on 2026-12-27, with the thirteen tests of
+[ADR-0038](docs/adr/0038-enter-by-the-first-tab-stop.md): `bun run test:unit` is 143 tests in 15
+files, `bun run test:browser` on chromium is 558 passed and 1 skipped in 19 files — 701 passed and 1
+skipped (702) in 34 files in total, the skip unchanged.
 
 ## Conventional commits
 

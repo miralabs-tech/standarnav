@@ -71,12 +71,12 @@ part of the surface (`tsdown.config.ts`). No row of the table is still planned.
 **A subpath re-exports the types its own signatures name.** A consumer importing `spatialPlugin`
 from `@standarx/nav/spatial` must be able to name what it returns and what it takes without
 reaching into the core entry, so `./gamepad`, `./spatial` and `./react` each re-export those types
-from their own module (`src/spatial/spatial.ts:46`, `src/gamepad/gamepad.ts:48-56`,
+from their own module (`src/spatial/spatial.ts:47`, `src/gamepad/gamepad.ts:48-56`,
 `src/react/react.tsx:40-43`). That is a rule about the public surface, not a convenience: a type a
 public signature names and the subpath does not export is a type the consumer cannot write down.
 
 `./spatial` also publishes `containerOf` and `collectNavNodes`
-(`src/spatial/spatial.ts:148`, `:170`), because they are what a diagnostic or a custom engine needs
+(`src/spatial/spatial.ts:149`, `:171`), because they are what a diagnostic or a custom engine needs
 to ask the same questions the plugin asks. The nine navigation attribute constants stay **private**:
 they are read from the markup and their names are the contract of
 [ADR-0001](0001-name-scope-and-attribute-prefix.md), so exporting the string constants would create
@@ -171,7 +171,7 @@ different question. Those figures are inherited from the predecessor implementat
   `check:package` is the fourth `run:` step of the `build` job (`.github/workflows/ci.yml:55-56`) and
   passes, as does the `git diff --exit-code` drift gate before it (`:53-54`).
 - `sideEffects: false` is a promise: a module registering a listener at import time would break
-  tree-shaking. Entries stay factory-based — `spatialPlugin` (`src/spatial/spatial.ts:249`),
+  tree-shaking. Entries stay factory-based — `spatialPlugin` (`src/spatial/spatial.ts:250`),
   `gamepadPlugin` (`src/gamepad/gamepad.ts:146`), `focusRingPlugin`
   (`src/focus-ring/focus-ring.ts:86`) — so nothing runs until a consumer calls one.
 

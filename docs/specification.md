@@ -59,7 +59,7 @@ These are refusals, not backlog items. Each will be reconsidered only through an
 
 | Non-goal | Reason |
 |---|---|
-| Shadow DOM traversal in v0 | Piercing open roots means walking every root on every move; the module is light-DOM-only by explicit choice (`src/tabbable.ts:10-12`). So `getFocusables` stops at a shadow boundary while the `contains` of `src/dom/query.ts:24-39` walks `getRootNode()` and hosts and crosses one — an inconsistency this version keeps deliberately, pinned by the skipped fixture at `src/spatial/spatial.browser.test.ts:995`, with coherence a v1 goal. Components that need it can pass their own root. See [ADR-0008](adr/0008-shadow-dom.md). |
+| Shadow DOM traversal in v0 | Piercing open roots means walking every root on every move; the module is light-DOM-only by explicit choice (`src/tabbable.ts:10-12`). So `getFocusables` stops at a shadow boundary while the `contains` of `src/dom/query.ts:24-39` walks `getRootNode()` and hosts and crosses one — an inconsistency this version keeps deliberately, pinned by the skipped fixture at `src/spatial/spatial.browser.test.ts:996`, with coherence a v1 goal. Components that need it can pass their own root. See [ADR-0008](adr/0008-shadow-dom.md). |
 | RTL mirroring of directions | `moveLeft` means left on the screen. An application that mirrors its layout decides what its left arrow means; the engine does not guess. |
 | A component library | No menu, no dialog, no grid. The engine navigates whatever markup it is given, and the boundary that keeps it that way is [ADR-0003](adr/0003-package-boundaries.md). |
 | Styling beyond focus ring defaults | The package ships the focus ring overlay and the six custom properties it reads (R33). No stylesheet ships at all — the overlay paints itself inline ([ADR-0020](adr/0020-focus-ring-defaults.md)) — and there is no theme, no reset, no component CSS. |
@@ -115,14 +115,14 @@ Feature detection required by this tiering (browser support from caniuse and MDN
 
 | API | Available from | Fallback |
 |---|---|---|
-| `WeakRef` | Chrome 84, Safari 14.1, Firefox 79 | Written. `elementHandle` returns a `WeakRef` where the constructor exists and a strong reference that drops itself on the first read finding the element detached — `isConnected` — where it does not (`src/spatial/spatial.ts:127-141`). The constructor is read per call rather than at module scope, so a test can delete the global and exercise the fallback |
+| `WeakRef` | Chrome 84, Safari 14.1, Firefox 79 | Written. `elementHandle` returns a `WeakRef` where the constructor exists and a strong reference that drops itself on the first read finding the element detached — `isConnected` — where it does not (`src/spatial/spatial.ts:128-142`). The constructor is read per call rather than at module scope, so a test can delete the global and exercise the fallback |
 | `checkVisibility` | Chrome 105, Safari 17.4, Firefox 106 | `offsetParent === null && getClientRects().length === 0` (`src/tabbable.ts:59`), then, since 2026-09-26, `getComputedStyle(node).visibility !== "visible"` (`:60`), so the fallback drops `visibility: hidden` as `checkVisibility` does (ADR-0009, rule 5) |
 | `inert` | Chrome 102, Safari 15.5, Firefox 112 | `closest("[inert]")` reads the attribute everywhere (`src/tabbable.ts:64`) |
 | `Array.prototype.at` | Chrome 92, Safari 15.4, Firefox 90, Samsung Internet 16.0 (`https://caniuse.com/mdn-javascript_builtins_array_at`) | Avoided outright, and the rewrite is done: `getTabbableEdges` indexes `tabbables[tabbables.length - 1]` (`src/tabbable.ts:122-125`). Unlike every other row its floor is **above** the supported tier, so the use it replaced threw on Chromium 85-91, Safari 15.0-15.3 and Firefox 79-89, and `getTabbableEdges` is the entry point for `getFirstTabbable` and `getLastTabbable`. A `lib` bump would have hidden the break rather than fixed it |
 
 `tsconfig.json` declares `target: "es2020"` and `lib: ["es2020", "dom", "dom.iterable"]` (read
 2026-09-20), so neither `WeakRef` nor `Array.prototype.at` type-checks by accident: `WeakRef` is
-declared locally behind its feature check (`src/spatial/spatial.ts:109-111`), and a call to `at` is a
+declared locally behind its feature check (`src/spatial/spatial.ts:110-112`), and a call to `at` is a
 compile error rather than a review catch. `bun run typecheck` is its own CI job.
 
 ## 4. User contract
@@ -261,9 +261,9 @@ this working tree, run 2026-09-20.
   can tell them apart except by reading `source`, and the engine branches on it in exactly four
   places, all documented: the unclaimed `select` that a keyboard must not double-fire
   (R6, `src/input-system.ts:127`), the composite-mode arrow rule (R29,
-  `src/spatial/spatial.ts:583`), since 2026-12-25 the modality an injected intent sets (R12,
+  `src/spatial/spatial.ts:616`), since 2026-12-25 the modality an injected intent sets (R12,
   `src/input-system.ts:139`) and, since 2026-12-27, the arrow a radio must not take back (R29,
-  `src/spatial/spatial.ts:587`). `grep -rn "source ===" src` on 2026-09-20 returned five hits: the
+  `src/spatial/spatial.ts:620`). `grep -rn "source ===" src` on 2026-09-20 returned five hits: the
   first two, one assertion in `src/input-system.browser.test.ts`, and two in `src/react/react.tsx` (`:96`,
   `:105`) that are an unrelated local of the same name in the adapter's value-or-thunk helper.
 - **R4.** Dispatch is a LIFO scope stack (`src/intent-bus.ts`);
@@ -372,7 +372,7 @@ this working tree, run 2026-09-20.
   recorded it. `commit()` now compares the target with the active element of the target's own root
   after the focus call — `to.getRootNode()`, so a root inside a shadow tree
   ([ADR-0008](adr/0008-shadow-dom.md)) still sees its landing — and on a refusal writes nothing:
-  no attribute, no memory, no scroll (`src/spatial/spatial.ts:351-360`). **A refusal hands the
+  no attribute, no memory, no scroll (`src/spatial/spatial.ts:352-361`). **A refusal hands the
   move on since 2026-09-24** ([ADR-0030](adr/0030-refused-focus-next-candidate.md)); from
   2026-09-23 to then, the move was reported as not made and the engine did not try the next
   candidate. `commit()` reads the deepest active element, through open shadow roots, before and
@@ -393,18 +393,18 @@ this working tree, run 2026-09-20.
   chromium and webkit give it an all-zero `getBoundingClientRect()` and firefox the whole image's,
   so its rect is its `shape` and `coords` laid over the border box of the image that uses its map
   (`rectOf`, `src/dom/platform.ts:14-54`), read by `collectNavNodes` and for the origin of a move
-  (`src/spatial/spatial.ts:194`, `:514`); every other element is still measured with
+  (`src/spatial/spatial.ts:195`, `:547`); every other element is still measured with
   `getBoundingClientRect`, except that a visually-hidden input (at most 1 px on both axes) with a
   label is measured by its first label since 2026-10-13
   ([ADR-0033](adr/0033-visually-hidden-input-measured-by-its-label.md)). Webkit lays the coords over the image's content box instead, a
   difference of the image's border and padding the engine does not follow. `explainMove`
   (`src/debug.ts:60`) and the focus ring (R32) read the same rect. When an area lands, its image
   is scrolled into view, since chromium and webkit do not scroll an area
-  (`src/spatial/spatial.ts:310`). Tests: the `describe` "spatialPlugin — an image-map area is
+  (`src/spatial/spatial.ts:311`). Tests: the `describe` "spatialPlugin — an image-map area is
   scored by its shape over its image (ADR-0031)" in `src/spatial/spatial.browser.test.ts`.
   **A focusable host that holds focusables is entered, not landed on, since 2026-11-09**
   ([ADR-0034](adr/0034-focusable-host-entered-not-landed-on.md)): `collectNavNodes`
-  (`src/spatial/spatial.ts:174-187`) skips a focusable element whose `tabindex` attribute is
+  (`src/spatial/spatial.ts:175-188`) skips a focusable element whose `tabindex` attribute is
   negative, or that matches `[data-snav="container"]`, when it contains the next entry of the
   document-order focusable list; its children stay candidates and a declared container is scored as
   a container. A host holding nothing focusable, an editing host and a host in the tab order that is
@@ -431,6 +431,13 @@ this working tree, run 2026-09-20.
   `./spatial` publishes `containerOf` and
   `collectNavNodes` and no attribute constant, so a consumer writes the string or reads it from its
   own markup.
+  **A container can be entered by its first tab stop since 2026-12-27**
+  ([ADR-0038](adr/0038-enter-by-the-first-tab-stop.md)): under `data-snav-enter="tabbable"` a move
+  that enters the container lands on its first tab stop in document order, through nested containers
+  (`firstTabStop`, `src/spatial/spatial.ts:407-421`), and with no stop to take it behaves as
+  `last`. A parent that remembers an element inside such a container hands the entry to it
+  (`enterContainer`, `src/spatial/spatial.ts:445-455`). Tests: the `describe` "spatialPlugin —
+  entering by the tab stop (ADR-0038)" in `src/spatial/spatial.browser.test.ts`.
 - **R23.** Directional filter with an overlap tolerance of `0.3`
   (`src/spatial/geometry.ts:40`), the value lrud-spatial uses.
 - **R24.** Scoring weights `30` horizontal and `2` vertical (`geometry.ts`), from Blink's
@@ -441,7 +448,7 @@ this working tree, run 2026-09-20.
   `aligned ?? any` — semantically the tvOS two-pass rule, not literally two passes, and the
   documentation says so. Ties go to DOM order. The provenance of R23 to R25 is recorded in
   [ADR-0016](adr/0016-scoring-constants-provenance.md).
-- **R26.** Entry strategies `last | first | nearest`, default `last` (`src/spatial/containers.ts`),
+- **R26.** Entry strategies `last | first | nearest | tabbable`, default `last` (`src/spatial/containers.ts`),
   with per-container focus memory in a `WeakMap<HTMLElement, ElementHandle>`
   (`spatial.ts`, where it is also read back). The handle is the indirection the `WeakRef`
   fallback of §3.1 needed, and it is written: the map is also dropped whole on teardown
@@ -451,7 +458,7 @@ this working tree, run 2026-09-20.
   counts as refused as a unit (R21).
 - **R27.** With no candidate, in order: wrap if the container wraps on that axis; else scroll one
   step and rescan; else bubble to the parent container, unless it traps or blocks that direction;
-  else no-op and emit `onBoundsHit` (`src/spatial/spatial.ts:517-539`). The rescan waits exactly one
+  else no-op and emit `onBoundsHit` (`src/spatial/spatial.ts:550-572`). The rescan waits exactly one
   frame, because a virtualised list mounts its next rows on the scroll (`spatial.ts`).
   Since 2026-09-24 a candidate the browser refuses is taken out and the search goes on in the same
   order: the next best of the container, rescored without it, then that list's wrap candidate, the
@@ -461,8 +468,8 @@ this working tree, run 2026-09-20.
   component can refuse a move; a veto ends it (`spatial.ts`).
 - **R28.** Explicit redirections `data-snav-up|down|left|right` take CSS selectors resolved against
   the whole document, read off the focused element and answered *before* anything is scored
-  (`src/spatial/spatial.ts:504-512`) — documented as the last resort for pathological layouts.
-  A redirect is taken only when its target passes `isFocusable` (`:507`). A selector that matches
+  (`src/spatial/spatial.ts:537-545`) — documented as the last resort for pathological layouts.
+  A redirect is taken only when its target passes `isFocusable` (`:540`). A selector that matches
   nothing, or a target that is disabled, hidden, inert or not focusable at all, is ignored, and
   the geometric search runs as if the attribute were absent — the owner's decision of 2026-09-23.
   Test: "ignores a redirection to a target that cannot take the focus" in
@@ -474,14 +481,14 @@ this working tree, run 2026-09-20.
 - **R29.** Two modes. `composite` (default): arrows are spatial only inside composites, as the APG
   requires, and only the gamepad crosses composite boundaries, so an ordinary site becomes
   pad-drivable without losing its keyboard conventions. In this package the rule is one line —
-  `mode === "composite" && event.source === "keyboard"` returns `false` (`src/spatial/spatial.ts:583`)
+  `mode === "composite" && event.source === "keyboard"` returns `false` (`src/spatial/spatial.ts:616`)
   — so the engine declines every keyboard arrow in that mode and the composite's own arrow handling
   belongs to whoever pushed a scope above it. This package ships no component layer, so under
   `composite` a keyboard arrow moves focus only if the application acts on
   it (R29a). `app` (TV, kiosk, game): arrows drive global spatial navigation too. Since 2026-12-27
   a keyboard arrow that moved nothing in `app` mode has its default cancelled when the focus is on an
   `<input type="radio">`, which would otherwise wrap its group and check a radio nobody chose
-  (`src/spatial/spatial.ts:584-588`, [ADR-0026](adr/0026-native-handler-answer.md), amendment of that
+  (`src/spatial/spatial.ts:617-621`, [ADR-0026](adr/0026-native-handler-answer.md), amendment of that
   date). In both, `Tab` is
   untouched — sequential
   tabbing stays the browser's. Recorded as [ADR-0007](adr/0007-navigation-modes.md).
@@ -489,7 +496,7 @@ this working tree, run 2026-09-20.
   `tabNext`, `tabPrev`, `secondary` and `contextMenu`. The keymap and the pad mapping produce them
   (R8, R17), and `tabNext`/`tabPrev` are even allowed past a trap (R4), but no module in the
   extraction perimeter acts on any of them: the spatial engine handles the four moves and the two
-  scrolls and returns `false` for everything else (`src/spatial/spatial.ts:574-589`), the input
+  scrolls and returns `false` for everything else (`src/spatial/spatial.ts:607-622`), the input
   system acts on `select` alone (`src/input-system.ts:119-133`), and engage mode consumes `select`,
   `back` and its eight adjust intents (`src/engage.ts:18-26`, read at `:61-72`). `pageUp`,
   `pageDown`, `home` and `end` likewise do nothing
@@ -499,8 +506,8 @@ this working tree, run 2026-09-20.
   built-in tab-order handler is a v1 item, not a port, because it has to decide whether the engine
   or the application owns sequential focus.
 - **R30.** `pointerFollowsFocus`, default on in `app` mode and off in `composite`
-  (`src/spatial/spatial.ts:251`), so mouse and pad do not fight over two cursors. Covered by the
-  browser fixtures at `src/spatial/spatial.browser.test.ts:651` — it is no longer the untested
+  (`src/spatial/spatial.ts:252`), so mouse and pad do not fight over two cursors. Covered by the
+  browser fixtures at `src/spatial/spatial.browser.test.ts:652` — it is no longer the untested
   option it was in the predecessor implementation ([ADR-0002](adr/0002-license-and-copyright.md)).
   Since 2026-09-24 a hover writes `data-snav-focused` and the container memory only when the focus
   landed on the hovered element; a refusal, or a focus sent elsewhere, writes nothing
@@ -514,14 +521,14 @@ this working tree, run 2026-09-20.
   comes first, and a finger is never held back
   ([ADR-0037](adr/0037-hover-follows-the-last-device-used.md)).
 - **R31.** Visible limits, documented because a user meets them: container nesting is bounded at
-  `MAX_CONTAINER_DEPTH = 16` (`src/spatial/spatial.ts:60`), and the zero-size filter is
+  `MAX_CONTAINER_DEPTH = 16` (`src/spatial/spatial.ts:61`), and the zero-size filter is
   `width === 0 || height === 0` (`spatial.ts`) — **either** dimension, so a 0×40 element
   is not a candidate. That is [ADR-0009](adr/0009-hidden-candidates.md) filter **C1, accepted for v0
   and implemented**, against the `&&` it replaced, which let such an element through: a rect with
   a zero dimension paints nothing and its projection onto the cross axis is empty, so the alignment
   pass can never call it aligned and it is scored on the distance to a centre that is really an
   edge. Three fixtures pin it, including the one that says the rule is zero and not small — a
-  one-pixel hairline stays a candidate (`src/spatial/spatial.browser.test.ts:737-769`).
+  one-pixel hairline stays a candidate (`src/spatial/spatial.browser.test.ts:738-770`).
   Filter **C2 is refused for v0** and deferred to v1: dropping `opacity: 0` candidates costs a
   `getComputedStyle` per candidate in the hot loop, and an opacity inherited from an ancestor
   escapes the test anyway. The two do not ship together, which is the premise the ADR was written
@@ -623,8 +630,8 @@ A claim without a gate does not go in the README.
 |---|---|---|
 | Zero runtime dependencies | `package.json` declares no `dependencies`, and `scripts/check-package.ts:34-40` exits 1 naming them if it ever does; run by `bun run check:package` on the packed tarball, wired at `.github/workflows/ci.yml:55-56` | **Green.** The field is absent and the claim now has its gate rather than a reading: the dependency check runs before the pack, so the build fails on the manifest itself. The script then refuses a `private` manifest, refuses a missing `dist/`, packs with `bun pm pack` into a temporary directory and runs `publint --strict` and `attw --profile esm-only` on the tarball — the only artifact npm ever receives. `react` and `react-dom` stay optional peers, which a consumer already has or does not want. `bun run build && bun run check:package` here on 2026-09-20: passed for `@standarx/nav@0.0.0`, publint clean and `attw` green on both resolutions it is asked about |
 | Blocking size budgets | `scripts/size-budget.ts` run by `bun run check:size` (`.github/workflows/ci.yml:57-58`); a line over its cap fails the run, and so does a line with no cap at all | **Green, fourteen lines, every one capped, and every built module charged to one of them.** Measured here, not inherited: `bun run build && bun run check:size` on this package on 2026-09-22, min+gzip at Bun's default gzip level (which reads heavier than `gzip -9`): core 3.13 / 3.25 · gamepad engine 2.49 / 2.50 · spatial engine 3.04 / 3.25 · focus ring 1.51 / 1.75 · debug 0.49 / 0.50 · auto mount 0.60 / 0.75 · react adapter 1.30 / 1.50 · keyboard 2.82 / 3.00 · the three keyboard layouts 0.36 to 0.49, each capped at 0.50 kB; the vue adapter line, added on 2026-09-23, measured 1.40 / 1.50 that day, the svelte adapter line, added on 2026-09-24, 1.45 / 1.50 that day, and the angular adapter line, added the same day, 1.67 / 1.75. Each subpath is measured with the layers it imports and a consumer already pays for named external **file by file**: a glob is forbidden, because `*` does not cross a path separator and would silently stop measuring (`scripts/size-budget.ts:67-79`). So every subpath figure is the marginal cost of adding it next to what it already needs — the core for the three engines and the four adapters, and the spatial engine for `debug`, whose externals are `./dom/platform.js`, `./spatial/spatial.js`, `./spatial/geometry.js` and `./tabbable.js` (`scripts/size-budget.ts:108-122`) — and a coverage check names any built module every line hands away, which is what a whole-package sum used to stand in for before 2026-09-23 ([ADR-0017](adr/0017-size-budgets.md)). Caps and the defects the first runs exposed are in [ADR-0017](adr/0017-size-budgets.md) |
-| Never virtual focus | A browser test asserting `document.activeElement` after every move, plus a check that no id-keyed focus map exists in this package | **Half green.** The browser half is written: the spatial scene helper's `active()` reads `document.activeElement` and nothing else (`src/spatial/spatial.browser.test.ts:57`), and the fixtures of that file — 48 running cases and the one skipped shadow-DOM fixture, counted 2026-09-20 — check where the focus went through it alone, so a move that did not move real focus fails. The second half is still a reading rather than a check — the public surface carries no focus key, moves are addressed by direction and answered with a boolean, the elements they carry are real `HTMLElement`s on `WillMoveEvent.from`/`.to` (`src/spatial/spatial.ts:64-71`), and `plugin.focus` takes an element or a selector, so there is no id and no key anywhere on the surface — and R21's landing verification is unwritten |
-| Geometry fixtures do not depend on CSS classes | Geometry fixtures positioned with inline styles only, so a fixture failure means the algorithm changed, never the stylesheet | **Green.** The unit fixtures score plain `Rect` literals with no DOM at all (`src/spatial/geometry.test.ts:10-12`), and every browser fixture is positioned by an inline `style` attribute (`src/spatial/spatial.browser.test.ts:12-14`). The package ships no stylesheet, so there is none for a fixture to depend on |
+| Never virtual focus | A browser test asserting `document.activeElement` after every move, plus a check that no id-keyed focus map exists in this package | **Half green.** The browser half is written: the spatial scene helper's `active()` reads `document.activeElement` and nothing else (`src/spatial/spatial.browser.test.ts:58`), and the fixtures of that file — 48 running cases and the one skipped shadow-DOM fixture, counted 2026-09-20 — check where the focus went through it alone, so a move that did not move real focus fails. The second half is still a reading rather than a check — the public surface carries no focus key, moves are addressed by direction and answered with a boolean, the elements they carry are real `HTMLElement`s on `WillMoveEvent.from`/`.to` (`src/spatial/spatial.ts:65-72`), and `plugin.focus` takes an element or a selector, so there is no id and no key anywhere on the surface — and R21's landing verification is unwritten |
+| Geometry fixtures do not depend on CSS classes | Geometry fixtures positioned with inline styles only, so a fixture failure means the algorithm changed, never the stylesheet | **Green.** The unit fixtures score plain `Rect` literals with no DOM at all (`src/spatial/geometry.test.ts:10-12`), and every browser fixture is positioned by an inline `style` attribute (`src/spatial/spatial.browser.test.ts:13-15`). The package ships no stylesheet, so there is none for a fixture to depend on |
 | Adapter parity | The shared suite `src/adapter-parity.ts` runs against every adapter; one that does not pass does not ship (R36) | **Written, and React, Vue, Svelte and Angular pass it.** It is a callable runner, not a file to copy: an adapter supplies `mount`, `update`, `unmount`, `settle` and `act` over a tree of two scopes whose elements are nested in the DOM (`ParityTree` and `ParityAdapter`, `src/adapter-parity.ts:49-107`) and inherits 16 cases — one system per provider and never during the first render, delivery to the scopes, LIFO order, a scope released when only its own subtree unmounts, a trap stopping the walk, a `base` scope asked through that trap, a composite nested in a trapping surface and mounted in the same commit asked after the trap when both pass `within` and still silenced when neither does (ADR-0025), a scope re-registered in its place when its `base` changes on a rerender, the open order kept across a system rebuild in three shapes (the default tree, a scope declared first and opened last, and the same scope opened over a trap), every scope released on unmount, the reported modality, nothing listening after unmount, and a scope disposed after the provider was destroyed. React runs it at `src/react/react.browser.test.tsx:895`, over the adapter built at `:784-893`, alongside 29 adapter-specific cases; Vue runs it at `src/vue/vue.browser.test.ts:921`, alongside 27 cases of its own; Svelte at `src/svelte/svelte.browser.test.ts:724`, alongside 28; Angular at `src/angular/angular.browser.test.ts:1143`, alongside 37. A two-adapter gate since 2026-09-23, a three-adapter one and then a four-adapter one since 2026-09-24 |
 | Scoring performance | A bench of `findBestCandidate` **and** an end-to-end move measurement | **Neither exists, and one of them cannot yet.** There is no bench script and no benchmark: `vitest` 5.0.1 exports no `bench`. What is ported is the guard — the median of 51 samples scoring 200 candidates, asserted under 1 ms (`src/spatial/geometry.test.ts:156-177`) |
 
@@ -680,7 +687,7 @@ physical gamepad are recorded in a device report issue
    risk, not specific to this project.
 5. **Shadow DOM after v0.** Half answered. v0's position is settled and deliberate: no traversal in
    `getFocusables`, a shadow-aware `contains` beside it, the inconsistency documented, and the
-   skipped fixture at `src/spatial/spatial.browser.test.ts:995` kept as the acceptance test of any
+   skipped fixture at `src/spatial/spatial.browser.test.ts:996` kept as the acceptance test of any
    future attempt ([ADR-0008](adr/0008-shadow-dom.md)). Coherence between the two is a v1 goal. What
    stays open is the shape — an opt-in root list or real traversal — and what it costs per move.
 6. **Controls that hold a value: settled as recipes, not as shipped behaviour.** `pushEngageScope`

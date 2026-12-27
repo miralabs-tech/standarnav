@@ -11,13 +11,31 @@ does.
 | Attribute | Placed on | Value | Effect |
 |---|---|---|---|
 | `data-snav="container"` | any element | fixed | Declares a navigation container; moves are scored inside it first. A container that is also focusable is entered, not landed on ([ADR-0034](../adr/0034-focusable-host-entered-not-landed-on.md)). |
-| `data-snav-enter` | a container | `last` \| `first` \| `nearest` | Which element takes focus when a move enters. Default `last`, which falls back to `nearest` when the remembered element is gone or refuses the focus; under `first`, a first child that refuses hands over to the next. |
+| `data-snav-enter` | a container | `last` \| `first` \| `nearest` \| `tabbable` | Which element takes focus when a move enters. Default `last`, which falls back to `nearest` when the remembered element is gone or refuses the focus; under `first`, a first child that refuses hands over to the next. `tabbable` lands on the first tab stop in document order, through nested containers, whatever was left last; with no stop to take it behaves as `last` ([ADR-0038](../adr/0038-enter-by-the-first-tab-stop.md)). |
 | `data-snav-wrap` | a container | `x` \| `y` \| `both`, or bare | Wraps to the opposite edge instead of leaving the container. |
 | `data-snav-block` | a container | directions separated by spaces, or bare | Blocks those exits; bare blocks every one. |
 | `data-snav-trap` | a container | bare | A move never leaves this container. |
 | `data-snav-scroll` | a container | `center` | Scrolls a newly focused element to the centre instead of `nearest`. |
 | `data-snav-ignore` | any element | bare | Excludes the element from the candidate list. |
 | `data-snav-up` / `-down` / `-left` / `-right` | a focusable | a CSS selector | Sends that direction to the first match in the document, before any geometry runs. A match that cannot take the focus or that the browser refuses, or no match, is ignored and the geometry runs as if the attribute were absent. |
+
+A bar that mixes a logo or a search field with a list under a roving `tabindex` is entered by the
+logo or the field, its first tab stop. Put `tabbable` on the list's own container, nested in a plain
+container that also holds the logo: coming back then lands on the current page, not on the logo.
+
+```html
+<header data-snav="container">
+  <a href="/">Logo</a>
+  <nav data-snav="container" data-snav-enter="tabbable">
+    <a href="/home" tabindex="-1">Home</a>
+    <a href="/library" tabindex="0" aria-current="page">Library</a>
+    <a href="/profile" tabindex="-1">Profile</a>
+  </nav>
+</header>
+```
+
+A native radio group reports every radio as a tab stop, so `tabbable` enters it by its first radio,
+where Tab goes to the checked one.
 
 A container is any element carrying `data-snav="container"`, and `body` is the default container
 when no ancestor declares one ([ADR-0006](../adr/0006-declarative-first.md)). A nested container

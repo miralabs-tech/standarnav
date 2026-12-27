@@ -25,7 +25,7 @@ modality on `pointer`, so the ring stayed hidden and the mouse could still take 
 
 **1. A hover moves the focus only while the mouse is the last device used.** The `pointerover` listener
 of `spatialPlugin` returns while the modality is `keyboard` or `gamepad` (`isFocusVisible`,
-`src/spatial/spatial.ts:625`). A `pointerdown`, or 300 ms of continuous movement, gives the modality
+`src/spatial/spatial.ts:658`). A `pointerdown`, or 300 ms of continuous movement, gives the modality
 back to the mouse, and the next crossing is followed. With a mouse alone nothing changes.
 
 **2. A finger is not held back.** A contact is an intent of its own, and on webkit the tap itself does
@@ -68,7 +68,7 @@ application from a program.
 
 ## Evidence
 
-- Code: the `pointerover` listener, `src/spatial/spatial.ts:618-634`; `emit`,
+- Code: the `pointerover` listener, `src/spatial/spatial.ts:651-667`; `emit`,
   `src/input-system.ts:135-145`.
 - Tests: seven cases in `src/spatial/pointer-follow.browser.test.ts`, under "a hover follows only while
   the mouse is the last device used (ADR-0037)", and "reads an injected intent as the device its source
