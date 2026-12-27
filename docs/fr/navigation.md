@@ -201,7 +201,15 @@ const dispose = input.pushScope(
   trouve dans une boîte de dialogue piégeante qui nomme sa surface
   ([ADR-0025](../adr/0025-trap-within-its-surface.md)).
 
+Une flèche que le moteur n'a pas pu servir ne fait rien sur une radio native en mode `app` : sans
+voisin dans cette direction, le navigateur ferait boucler le groupe et cocherait une radio que
+personne n'a choisie, si bien que le moteur annule la touche. Une portée qui ne répond `"native"`
+que vers une radio qui existe obtient donc les deux : le navigateur se déplace dans le groupe, et le
+moteur le quitte ou s'arrête à ses extrémités. La recette ci-dessus répond pour l'axe entier : le
+groupe natif y boucle donc toujours.
+
 Tests, avec de vraies frappes sur chromium, firefox et webkit :
 `src/native-answer.browser.test.ts` — ArrowDown coche la radio suivante, ArrowRight quitte le
-groupe, ArrowRight et ArrowLeft font avancer et reculer un curseur et ArrowDown le quitte, et sans
-la portée le moteur se déplace comme avant.
+groupe, ArrowRight et ArrowLeft font avancer et reculer un curseur et ArrowDown le quitte, sans la
+portée le moteur se déplace comme avant, et une flèche qui n'a nulle part où aller depuis une radio
+ne coche rien.

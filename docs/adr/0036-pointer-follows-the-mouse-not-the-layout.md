@@ -8,7 +8,7 @@ Deciders: Wesley Cormier
 
 In `app` mode `spatialPlugin` follows the pointer by default ([ADR-0007](0007-navigation-modes.md)):
 a capture `pointerover` listener on the document focuses the focusable it reaches
-(`src/spatial/spatial.ts:602-632`). Browsers also send `pointerover` when the mouse has not moved
+(`src/spatial/spatial.ts:606-636`). Browsers also send `pointerover` when the mouse has not moved
 at all: a node mounted under it, or a scroll that brings another node under it, becomes the new
 target. Every one of those events moved the focus.
 
@@ -75,7 +75,7 @@ green with `pointerFollowsFocus: false`. That trace is the consumer's. Where its
 from was not found here: the whole browser suite of this repository, run on 2026-12-25 on Firefox under
 Linux, only ever received trusted events from `pointerId` 0.
 
-**Each mouse has its own position.** `moved` (`src/spatial/spatial.ts:605-611`) compares an event with
+**Each mouse has its own position.** `moved` (`src/spatial/spatial.ts:609-615`) compares an event with
 the last position of the same `pointerId`. Decision 2 now holds for each mouse: its first event only
 records.
 
@@ -108,7 +108,7 @@ files on each of the three engines, and the same on Firefox under Linux (Ubuntu 
 
 ## Evidence
 
-- Code: the `followPointer` block in `setup`, `src/spatial/spatial.ts:602-632`, with `moved`
+- Code: the `followPointer` block in `setup`, `src/spatial/spatial.ts:606-636`, with `moved`
   comparing the coordinates.
 - Tests: `src/spatial/pointer-follow.browser.test.ts`, four cases driven by `userEvent.hover`, that
   is by the real mouse: a scroll under a resting mouse, a mouse that moves after it, a node mounted

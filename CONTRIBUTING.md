@@ -135,6 +135,11 @@ Measured again later on 2026-12-25, with the eight tests of
 files, `bun run test:browser` on chromium is 536 passed and 1 skipped in 19 files — 678 passed and 1
 skipped (679) in 34 files in total, the skip unchanged.
 
+Measured on 2026-12-27, with the ten tests of the amendment of that date to
+[ADR-0026](docs/adr/0026-native-handler-answer.md): `bun run test:unit` is 142 tests in 15 files,
+`bun run test:browser` on chromium is 546 passed and 1 skipped in 19 files — 688 passed and 1
+skipped (689) in 34 files in total, the skip unchanged.
+
 ## Conventional commits
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
