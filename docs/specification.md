@@ -258,11 +258,13 @@ this working tree, run 2026-09-20.
   readonly field of the event, not a method: a scope reads what an earlier scope did to the native
   event without being able to undo it.
 - **R3. Founding invariant.** Arrow keys and d-pad produce the same `IntentEvent`. Nothing downstream
-  can tell them apart except by reading `source`, and the engine branches on it in exactly two
-  places, both documented: the unclaimed `select` that a keyboard must not double-fire
-  (R6, `src/input-system.ts:127`) and the composite-mode arrow rule (R29,
-  `src/spatial/spatial.ts:583`). `grep -rn "source ===" src` on 2026-09-20 returns five hits: those
-  two, one assertion in `src/input-system.browser.test.ts`, and two in `src/react/react.tsx` (`:96`,
+  can tell them apart except by reading `source`, and the engine branches on it in exactly four
+  places, all documented: the unclaimed `select` that a keyboard must not double-fire
+  (R6, `src/input-system.ts:127`), the composite-mode arrow rule (R29,
+  `src/spatial/spatial.ts:583`), since 2026-12-25 the modality an injected intent sets (R12,
+  `src/input-system.ts:139`) and, since 2026-12-27, the arrow a radio must not take back (R29,
+  `src/spatial/spatial.ts:587`). `grep -rn "source ===" src` on 2026-09-20 returned five hits: the
+  first two, one assertion in `src/input-system.browser.test.ts`, and two in `src/react/react.tsx` (`:96`,
   `:105`) that are an unrelated local of the same name in the adapter's value-or-thunk helper.
 - **R4.** Dispatch is a LIFO scope stack (`src/intent-bus.ts`);
   returning `true` ends the walk. A `trapped` scope swallows everything except `back`, `tabNext` and
@@ -291,7 +293,7 @@ this working tree, run 2026-09-20.
 - **R6.** An unclaimed `select` from a non-keyboard source clicks the focused element, so a pad
   activates an ordinary `<button>` with no wiring (`src/input-system.ts:119-133`, which also skips a
   repeat and a text-entry target). `preventDefault()` reaches the native event only when a scope
-  consumed the intent; arrow-key scrolling stays intact otherwise. A scope answering `"native"`
+  consumed the intent or cancelled it; arrow-key scrolling stays intact otherwise. A scope answering `"native"`
   (R4) consumes nothing, so the key keeps its browser default and a pad `select` answered that way
   still gets the click ([ADR-0026](adr/0026-native-handler-answer.md); "leaves the native default
   of a keyboard intent a scope answered native" and "lets the emulated click run for a pad select
@@ -476,14 +478,18 @@ this working tree, run 2026-09-20.
   — so the engine declines every keyboard arrow in that mode and the composite's own arrow handling
   belongs to whoever pushed a scope above it. This package ships no component layer, so under
   `composite` a keyboard arrow moves focus only if the application acts on
-  it (R29a). `app` (TV, kiosk, game): arrows drive global spatial navigation too. In both, `Tab` is
+  it (R29a). `app` (TV, kiosk, game): arrows drive global spatial navigation too. Since 2026-12-27
+  a keyboard arrow that moved nothing in `app` mode has its default cancelled when the focus is on an
+  `<input type="radio">`, which would otherwise wrap its group and check a radio nobody chose
+  (`src/spatial/spatial.ts:584-588`, [ADR-0026](adr/0026-native-handler-answer.md), amendment of that
+  date). In both, `Tab` is
   untouched — sequential
   tabbing stays the browser's. Recorded as [ADR-0007](adr/0007-navigation-modes.md).
 - **R29a.** Four of the sixteen intents of R1 are **emitted and not consumed** by this package:
   `tabNext`, `tabPrev`, `secondary` and `contextMenu`. The keymap and the pad mapping produce them
   (R8, R17), and `tabNext`/`tabPrev` are even allowed past a trap (R4), but no module in the
   extraction perimeter acts on any of them: the spatial engine handles the four moves and the two
-  scrolls and returns `false` for everything else (`src/spatial/spatial.ts:574-585`), the input
+  scrolls and returns `false` for everything else (`src/spatial/spatial.ts:574-589`), the input
   system acts on `select` alone (`src/input-system.ts:119-133`), and engage mode consumes `select`,
   `back` and its eight adjust intents (`src/engage.ts:18-26`, read at `:61-72`). `pageUp`,
   `pageDown`, `home` and `end` likewise do nothing

@@ -187,6 +187,13 @@ const dispose = input.pushScope(
 - **`within` on the control**, so the answer still reaches the scope when the control sits inside a
   trapping dialog that names its surface ([ADR-0025](../adr/0025-trap-within-its-surface.md)).
 
+An arrow the engine could not serve does nothing on a native radio in `app` mode: with no neighbour
+in that direction the browser would wrap the group and check a radio nobody chose, so the engine
+cancels the key. A scope that answers `"native"` only toward a radio that exists therefore gets both:
+the browser moves inside the group, and the engine leaves it or stops at its ends. The recipe above
+answers for the whole axis, so there the native group still wraps.
+
 Tests, with real key presses on chromium, firefox and webkit: `src/native-answer.browser.test.ts`
 — ArrowDown checks the next radio, ArrowRight leaves the group, ArrowRight and ArrowLeft step a
-range and ArrowDown leaves it, and without the scope the engine moves as before.
+range and ArrowDown leaves it, without the scope the engine moves as before, and an arrow with
+nowhere to go from a radio checks nothing.

@@ -114,8 +114,8 @@ the answer unchanged; `IntentHandler` is re-exported from `./react` with its new
   when the scope that would answer native lies outside the surface". `src/input-system.browser.test.ts:414`
   onwards, four cases including "lets the emulated click run for a pad select answered native, as
   for one nobody claimed". `src/native-answer.browser.test.ts`, real key presses through the
-  browser provider: a radio checked by ArrowDown (`:97`), the other axis leaving the group (`:118`),
-  a range stepped and left (`:130`), and without the scope the engine moving as before (`:152`).
+  browser provider: a radio checked by ArrowDown (`:100`), the other axis leaving the group (`:121`),
+  a range stepped and left (`:133`), and without the scope the engine moving as before (`:155`).
   `src/react/react.browser.test.tsx:1049` and `:1066`, through `useIntent` and the scope host.
 - Red first, 2026-09-23, before the implementation: `bun run test` → 12 failed, 420 passed,
   1 skipped (433), 5 of 26 files failed; for instance `expected 'r1' to be 'r2'` on the radio and
@@ -140,3 +140,50 @@ answered no longer swallows an unclaimed `select`, which now reports `consumed: 
 default (`src/intent-bus.ts:195-197`). Every other intent a trap met and nobody answered is still
 swallowed, a scope the trap silences is still never asked, and a `"native"` answer behaves as
 decision 5 says: it ends the walk with the default kept, through a trap or not.
+
+## Amendment, 2026-12-27: an arrow with nowhere to go does nothing on a radio
+
+A consumer reported the end this record left open. In `app` mode, on the first radio of a native
+group with nothing above it, ArrowUp reaches the engine, no candidate exists, the intent goes
+unclaimed and the browser takes the key back: chromium and firefox wrap the group and check the last
+radio, a change of value nobody asked for. A scope cannot prevent it: it is asked before the engine,
+so it knows neither that the move will fail nor which mode the page runs in.
+
+**Decision.** In `app` mode, when a keyboard direction reached the engine, moved nothing, and the
+focus was on an `<input type="radio">`, the engine cancels the key (`handleIntent`,
+`src/spatial/spatial.ts:584-588`). It does so with the event's own `preventDefault()`: `consumed` stays
+`false`, since nobody acted on the intent, and `defaultPrevented` is `true`. A move an `onWillMove`
+listener vetoed counts as one that moved nothing.
+
+**What decision 6 still says.** The engine leaves no control alone: it tries the move first, on a
+radio as on anything else, and a neighbour always wins. What changes is what follows a failed move.
+The element is named by its tag and type, which the platform defines, not by a guess about a
+composite, which is what [ADR-0007](0007-navigation-modes.md) rejected.
+
+**What does not change.** `composite` mode, where the engine declines the arrow before this rule and
+the native loop stays. A scope answering `"native"`, which ends the walk above the engine: a recipe
+that answers it for the whole axis, ends included, still wraps. A pad, which has no native default.
+
+**What it costs.**
+
+- On a radio in `app` mode an unserved arrow no longer scrolls the page where the browser did it: 40 px
+  past the end of a group on webkit, and on a radio alone in its group on chromium and webkit.
+- An arrow across the group's axis with no neighbour there no longer checks the next radio.
+- A range and a closed `<select>` have the same default: ArrowDown on one with nothing below it changes
+  its value on the three engines. They are left as they are: nobody reported them, and cancelling every
+  unserved arrow would leave a lone range with no arrow to set it.
+- Bytes, min+gzip: the spatial engine goes from 3 852 B to 3 888 B of its 4 096 B cap. The core does not
+  move. Shipped as a `fix`.
+
+**Rejected: exposing the mode, or the failed move, to the scopes.** A new public field or a second walk
+after the engine, in a core with no byte left under its cap, code to write in every component, and a page
+with no scope at all would keep the defect.
+
+**Evidence.** Real key presses, `src/native-answer.browser.test.ts:173` onwards, ten cases: both ends of
+a column, of a row and of a right-to-left row, the side of a column, a vetoed move, a neighbour beyond
+the group, and `composite` mode with a range left to the browser. Without the change, on 2026-12-27, eight
+fail on chromium and on firefox and four on webkit, which stops at the ends of a group but reads a
+right-to-left row in document order. With it, the same day, `bun run test:unit` gives 142 passed in 15
+files and `bun run test:browser` 546 passed and 1 skipped in 19 files on each of the three engines. The
+scroll, the range and the `<select>` were measured the same day with a disposable test on the three
+engines. Bytes: `bun run build` then `scripts/size-budget.ts` printing bytes, 2026-12-27.

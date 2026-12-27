@@ -72,11 +72,11 @@ application sent elsewhere, stops. `enter="last"` skips a remembered child that 
 geometry, `enter="first"` takes the next node, and a nested container with nothing that lands counts
 as refused as a unit (`enterContainer`, `:405-439`). `focusFirst` tries its nodes in order
 (`:542-550`). `focus(target)` names one target and has no next best: a refusal is its answer
-(`:651`). A veto still ends the move, with no retry and no `onBoundsHit`. `onWillMove` fires once
+(`:669`). A veto still ends the move, with no retry and no `onBoundsHit`. `onWillMove` fires once
 per attempted candidate.
 
 **4. The refused set belongs to one operation.** It is a parameter of `move`, created per call, and
-local to `focusFirst` and `focus`; the public `move` takes the direction alone (`:641`), so a caller
+local to `focusFirst` and `focus`; the public `move` takes the direction alone (`:659`), so a caller
 passing it as a callback cannot hand an index in as the set. The rescan frame receives the move's
 own set, so an element that refused before the scroll is not tried again after it (`:483-487`).
 Nothing keeps it on the plugin, so no element that refused is held once the operation and its frame
@@ -84,7 +84,7 @@ are over, on the `WeakRef` fallback path of [ADR-0013](0013-browser-baseline-and
 on any other.
 
 **5. A hover marks only what took the focus.** The `pointerover` handler writes the marker and the
-memory only when `landed` says so (`:613`), and still bypasses `onWillMove` (ADR-0005, amendment
+memory only when `landed` says so (`:631`), and still bypasses `onWillMove` (ADR-0005, amendment
 of this date).
 
 **6. `explainMove` keeps not focusing,** so its winner may be an element the engine skips, now a
