@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.3](https://github.com/miralabs-tech/standarnav/compare/v0.4.2...v0.4.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **spatial:** an arrow with nowhere to go no longer wraps a native radio group ([d290c77](https://github.com/miralabs-tech/standarnav/commit/d290c77ff8a8260adda929e64380f8c4ef49fd73))
+
 ## [0.4.2](https://github.com/miralabs-tech/standarnav/compare/v0.4.1...v0.4.2) (2026-12-25)
 
 
